@@ -12,6 +12,7 @@
     <meta property="og:image" content="./images/banner-hero.jpg">
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/owl.carousel@2.3.4/dist/assets/owl.carousel.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.css">
     <link rel="stylesheet" href="./style/all.css">
     <link rel="stylesheet" href="./style/style.css">
@@ -337,7 +338,7 @@
                         </div>
                     </div>
                     <div class="journey__viewport">
-                        <div class="journey__track d-flex">
+                        <div class="journey__track owl-carousel">
                             <div class="journey-step d-flex flex-column">
                                 <div class="journey-step__media">
                                     <img class="journey-step__img w-100" src="./images/step-1.png" alt="Làm sạch và cân bằng" loading="lazy">
@@ -385,12 +386,81 @@
                 </div>
             </div>
         </div>
+
+        <div class="scroll-section news" id="section-news">
+            <img class="news__lines" src="./images/news-lines.svg" alt="" aria-hidden="true" loading="lazy">
+            <div class="news__content">
+                <div class="container">
+                    <div class="news__head d-flex justify-content-between align-items-end">
+                        <h2 class="news__title">
+                            Tin tức <span class="news__title-accent">nổi bật</span>
+                        </h2>
+                        <a href="./tin-tuc.html" class="btn-main btn-main--outline d-inline-flex align-items-center">
+                            Xem tất cả
+                            <i class="fal fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    <div class="news__body d-flex">
+                        <div class="news-feature d-flex">
+                            <img class="news-feature__img" src="./images/news-feature.png" alt="Why Simple Skincare Routines Actually Work Better" loading="lazy">
+                            <div class="news-feature__panel d-flex flex-column">
+                                <div class="news-feature__copy d-flex flex-column">
+                                    <div class="news-feature__date">05.11.2026</div>
+                                    <h3 class="news-feature__title">Why Simple Skincare Routines Actually Work Better</h3>
+                                    <div class="news-feature__desc">The Paradox of Choice in Modern Skincare In a world where we are bombarded by "10-step glass skin tutorials" and "shelfies" overflowing with colorful.</div>
+                                </div>
+                                <a href="./tin-tuc/why-simple-skincare-routines.html" class="btn-main d-inline-flex align-items-center">
+                                    Xem chi tiết
+                                    <i class="fal fa-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="news-list d-flex flex-column">
+                            <a href="./tin-tuc/why-simple-skincare-routines.html" class="news-item d-flex align-items-center">
+                                <img class="news-item__img" src="./images/news-thumb-1.png" alt="Why Simple Skincare Routines Actually Work Better" loading="lazy">
+                                <div class="news-item__body d-flex flex-column">
+                                    <div class="news-item__meta d-flex flex-column">
+                                        <div class="news-item__date">05.11.2026</div>
+                                        <div class="news-item__title">Why Simple Skincare Routines Actually Work Better</div>
+                                        <div class="news-item__desc">The Paradox of Choice in Modern Skincare In a world where we are bombarded.</div>
+                                    </div>
+                                    <span class="news-item__link d-inline-flex align-items-center">Xem chi tiết <i class="fal fa-arrow-right"></i></span>
+                                </div>
+                            </a>
+                            <a href="./tin-tuc/why-simple-skincare-routines.html" class="news-item d-flex align-items-center">
+                                <img class="news-item__img" src="./images/news-thumb-2.png" alt="Why Simple Skincare Routines Actually Work Better" loading="lazy">
+                                <div class="news-item__body d-flex flex-column">
+                                    <div class="news-item__meta d-flex flex-column">
+                                        <div class="news-item__date">05.11.2026</div>
+                                        <div class="news-item__title">Why Simple Skincare Routines Actually Work Better</div>
+                                        <div class="news-item__desc">The Paradox of Choice in Modern Skincare In a world where we are bombarded.</div>
+                                    </div>
+                                    <span class="news-item__link d-inline-flex align-items-center">Xem chi tiết <i class="fal fa-arrow-right"></i></span>
+                                </div>
+                            </a>
+                            <a href="./tin-tuc/why-simple-skincare-routines.html" class="news-item d-flex align-items-center">
+                                <img class="news-item__img" src="./images/news-thumb-3.png" alt="Why Simple Skincare Routines Actually Work Better" loading="lazy">
+                                <div class="news-item__body d-flex flex-column">
+                                    <div class="news-item__meta d-flex flex-column">
+                                        <div class="news-item__date">05.11.2026</div>
+                                        <div class="news-item__title">Why Simple Skincare Routines Actually Work Better</div>
+                                        <div class="news-item__desc">The Paradox of Choice in Modern Skincare In a world where we are bombarded.</div>
+                                    </div>
+                                    <span class="news-item__link d-inline-flex align-items-center">Xem chi tiết <i class="fal fa-arrow-right"></i></span>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/waypoints/4.0.1/jquery.waypoints.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Counter-Up/1.0.0/jquery.counterup.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/owl.carousel@2.3.4/dist/owl.carousel.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>

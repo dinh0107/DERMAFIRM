@@ -19,7 +19,7 @@ const SCROLL_KEYS = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1
 const FORMULA_TITLE_SHIFT = -16.944;
 const FORMULA_BOTTLE_SHIFT = { x: -26.75, y: -3.264 };
 const FORMULA_LIST_OFFSET = 19.028;
-const PRODUCTS_PIN_SCREENS = 5;
+const PRODUCTS_PIN_SCREENS = 3.5;
 const PIN_EXIT_SCREENS = 0.6;
 const PRODUCTS_GRID_COLS = 16;
 const PRODUCTS_GRID_ROWS = 10;
@@ -220,31 +220,31 @@ function initProducts(scrollStep) {
             }
         });
 
-        tl.from($titleMain, { y: 28, autoAlpha: 0, duration: 0.7 }, 0)
-            .from($titleMuted, { y: 28, autoAlpha: 0, duration: 0.7 }, 0.08)
-            .from($scroll, { y: 16, autoAlpha: 0, duration: 0.6 }, 0.16)
-            .from($lines, { autoAlpha: 0, duration: 0.7 }, 0)
+        tl.from($titleMain, { y: 36, autoAlpha: 0, duration: 1.1 }, 0)
+            .from($titleMuted, { y: 36, autoAlpha: 0, duration: 1.1 }, 0.12)
+            .from($scroll, { y: 20, autoAlpha: 0, duration: 0.9 }, 0.22)
+            .from($lines, { autoAlpha: 0, duration: 1.1 }, 0)
             .addLabel('intro')
-            .to({}, { duration: 0.8 })
-            .to($scroll, { autoAlpha: 0, duration: 0.35 })
-            .to($titleMain, { xPercent: -55, autoAlpha: 0, duration: 1 })
-            .to($titleMuted, { xPercent: 55, autoAlpha: 0, duration: 1 }, '<')
+            .to({}, { duration: 0.7 })
+            .to($scroll, { autoAlpha: 0, duration: 0.4 })
+            .to($titleMain, { xPercent: -45, autoAlpha: 0, duration: 1 })
+            .to($titleMuted, { xPercent: 45, autoAlpha: 0, duration: 1 }, '<')
             .to($lines, { autoAlpha: 0, duration: 1 }, '<')
-            .to({}, { duration: 0.4 })
+            .to({}, { duration: 0.25 })
             .to(cells, {
                 autoAlpha: 0,
                 scale: 0.72,
-                duration: 0.4,
+                duration: 0.3,
                 stagger: {
-                    amount: 2.6,
+                    amount: 1.5,
                     grid: [PRODUCTS_GRID_ROWS, PRODUCTS_GRID_COLS],
                     from: 'center',
                     axis: null
                 }
             })
             .addLabel('reveal')
-            .to($spots, { y: 0, autoAlpha: 1, duration: 0.45, stagger: 0.08 }, '-=0.8')
-            .to($bar, { y: 0, autoAlpha: 1, duration: 0.4 }, '-=0.35')
+            .to($spots, { y: 0, autoAlpha: 1, duration: 0.35, stagger: 0.06 }, '-=0.55')
+            .to($bar, { y: 0, autoAlpha: 1, duration: 0.3 }, '-=0.25')
             .to({ value: 0 }, { value: 1, duration: PIN_EXIT_SCREENS })
             .addLabel('exit');
 
@@ -303,32 +303,73 @@ function initLab() {
     });
 }
 
+function initNews() {
+    const $news = $('.news');
+    const $head = $news.find('.news__head');
+    const $feature = $news.find('.news-feature');
+    const $items = $news.find('.news-item');
+
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.timeline({
+            scrollTrigger: {
+                trigger: $news[0],
+                start: 'top 75%',
+                toggleActions: 'play none none none',
+                invalidateOnRefresh: true
+            }
+        })
+            .from($head, { y: 24, autoAlpha: 0, duration: ANIMATION_DURATION, ease: ANIMATION_EASE })
+            .from($feature, { y: 32, autoAlpha: 0, duration: ANIMATION_DURATION, ease: ANIMATION_EASE }, '-=0.45')
+            .from($items, {
+                y: 24,
+                autoAlpha: 0,
+                stagger: 0.1,
+                duration: ANIMATION_DURATION,
+                ease: ANIMATION_EASE
+            }, '-=0.5');
+    });
+}
+
 function initJourney() {
     const $journey = $('.journey');
     const $track = $journey.find('.journey__track');
-    const $steps = $journey.find('.journey-step');
     const $prev = $journey.find('.journey__nav-btn--prev');
     const $next = $journey.find('.journey__nav-btn--next');
     const $head = $journey.find('.journey__title, .journey__nav');
-    const visible = 3;
-    let index = 0;
 
-    const maxIndex = () => Math.max(0, $steps.length - visible);
-
-    const goTo = (next) => {
-        index = Math.max(0, Math.min(next, maxIndex()));
-        const gap = parseFloat(getComputedStyle($track[0]).gap) || 0;
-        const stepWidth = $steps.eq(0).outerWidth() + gap;
-        gsap.to($track[0], { x: -index * stepWidth, duration: 0.5, ease: ANIMATION_EASE, overwrite: true });
+    const syncNav = (event) => {
+        const index = event.item.index;
+        const visible = event.page.size;
+        const total = event.item.count;
         $prev.toggleClass('is-disabled', index <= 0);
-        $next.toggleClass('is-disabled', index >= maxIndex());
+        $next.toggleClass('is-disabled', index + visible >= total);
     };
 
-    $prev.on('click', () => goTo(index - 1));
-    $next.on('click', () => goTo(index + 1));
-    goTo(0);
+    $track.owlCarousel({
+        items: 3,
+        margin: remToPx(2.222),
+        loop: false,
+        nav: false,
+        dots: false,
+        mouseDrag: true,
+        touchDrag: true,
+        smartSpeed: 450,
+        responsive: {
+            0: { items: 1 },
+            768: { items: 2 },
+            992: { items: 3 }
+        },
+        onInitialized: syncNav,
+        onChanged: syncNav,
+        onResized: () => ScrollTrigger.refresh()
+    });
+
+    $prev.on('click', () => $track.trigger('prev.owl.carousel'));
+    $next.on('click', () => $track.trigger('next.owl.carousel'));
 
     gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+        const $steps = $journey.find('.journey-step');
+
         gsap.timeline({
             scrollTrigger: {
                 trigger: $journey[0],
@@ -512,6 +553,7 @@ $(function () {
     initLine();
     initLab();
     initJourney();
+    initNews();
 
     let refreshTimer;
     const refreshScroll = () => {
