@@ -673,6 +673,8 @@ a:hover {
 
 .products__intro {
     z-index: 3;
+    align-self: stretch;
+    justify-self: stretch;
     gap: 2.778rem;
     padding: 0 1.143rem;
 }

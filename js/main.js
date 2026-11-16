@@ -188,6 +188,8 @@ function buildProductsGrid($coil) {
 function initProducts(scrollStep) {
     const $products = $('.products');
     const $intro = $products.find('.products__intro');
+    const $titleMain = $products.find('.products__title-main');
+    const $titleMuted = $products.find('.products__title-muted');
     const $lines = $products.find('.products__lines');
     const $coil = $products.find('.products__coil');
     const $reveal = $products.find('.products__reveal');
@@ -197,8 +199,10 @@ function initProducts(scrollStep) {
 
     gsap.matchMedia().add(`${DESKTOP_QUERY} and (prefers-reduced-motion: no-preference)`, () => {
         const cells = buildProductsGrid($coil);
+
         gsap.set($bar, { y: 32, autoAlpha: 0 });
         gsap.set($spots, { y: 20, autoAlpha: 0 });
+        gsap.set([$titleMain, $titleMuted, $scroll], { force3D: true });
 
         const tl = gsap.timeline({
             defaults: { ease: 'none', force3D: true },
@@ -215,9 +219,16 @@ function initProducts(scrollStep) {
             }
         });
 
-        tl.addLabel('intro')
-            .to($scroll, { autoAlpha: 0, duration: 0.3 })
-            .to([$intro, $lines], { autoAlpha: 0, duration: 0.55 }, '-=0.05')
+        tl.from($titleMain, { y: 28, autoAlpha: 0, duration: 0.7 }, 0)
+            .from($titleMuted, { y: 28, autoAlpha: 0, duration: 0.7 }, 0.08)
+            .from($scroll, { y: 16, autoAlpha: 0, duration: 0.6 }, 0.16)
+            .from($lines, { autoAlpha: 0, duration: 0.7 }, 0)
+            .addLabel('intro')
+            .to({}, { duration: 0.7 })
+            .to($scroll, { autoAlpha: 0, duration: 0.35 })
+            .to($titleMain, { xPercent: -55, autoAlpha: 0, duration: 0.9 }, '-=0.05')
+            .to($titleMuted, { xPercent: 55, autoAlpha: 0, duration: 0.9 }, '<')
+            .to($lines, { autoAlpha: 0, duration: 0.8 }, '<')
             .to(cells, {
                 autoAlpha: 0,
                 scale: 0.72,
@@ -228,7 +239,7 @@ function initProducts(scrollStep) {
                     from: 'center',
                     axis: null
                 }
-            }, '-=0.15')
+            }, '-=0.35')
             .to($spots, { y: 0, autoAlpha: 1, duration: 0.45, stagger: 0.08 }, '-=0.7')
             .to($bar, { y: 0, autoAlpha: 1, duration: 0.4 }, '-=0.35')
             .addLabel('reveal')
@@ -241,7 +252,7 @@ function initProducts(scrollStep) {
         return () => {
             $products.removeData('scrollPoints');
             $coil.empty().css({ gridTemplateColumns: '', gridTemplateRows: '' });
-            gsap.set([$coil, $bar, $spots, $intro, $lines, $scroll], { clearProps: 'all' });
+            gsap.set([$coil, $bar, $spots, $intro, $titleMain, $titleMuted, $lines, $scroll], { clearProps: 'all' });
         };
     });
 
