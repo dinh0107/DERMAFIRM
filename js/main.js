@@ -19,7 +19,7 @@ const SCROLL_KEYS = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1
 const FORMULA_TITLE_SHIFT = -16.944;
 const FORMULA_BOTTLE_SHIFT = { x: -26.75, y: -3.264 };
 const FORMULA_LIST_OFFSET = 19.028;
-const PRODUCTS_PIN_SCREENS = 4;
+const PRODUCTS_PIN_SCREENS = 5;
 const PIN_EXIT_SCREENS = 0.6;
 const PRODUCTS_GRID_COLS = 16;
 const PRODUCTS_GRID_ROWS = 10;
@@ -34,14 +34,16 @@ function initLenis() {
     return lenis;
 }
 
-function initHeader() {
+function initHeader(lenis) {
+    const $header = $('.header');
     const $lang = $('#langSelector');
 
-    ScrollTrigger.create({
-        start: HEADER_SCROLL_OFFSET,
-        end: 'max',
-        toggleClass: { targets: '.header', className: 'header--scrolled' }
-    });
+    const syncScrolled = () => {
+        $header.toggleClass('header--scrolled', lenis.scroll > HEADER_SCROLL_OFFSET);
+    };
+
+    lenis.on('scroll', syncScrolled);
+    syncScrolled();
 
     $('#langToggle').on('click', (event) => {
         event.stopPropagation();
@@ -213,7 +215,6 @@ function initProducts(scrollStep) {
                 pin: true,
                 scrub: PIN_SCRUB,
                 anticipatePin: 1,
-                fastScrollEnd: true,
                 invalidateOnRefresh: true,
                 refreshPriority: 1
             }
@@ -224,25 +225,26 @@ function initProducts(scrollStep) {
             .from($scroll, { y: 16, autoAlpha: 0, duration: 0.6 }, 0.16)
             .from($lines, { autoAlpha: 0, duration: 0.7 }, 0)
             .addLabel('intro')
-            .to({}, { duration: 0.7 })
+            .to({}, { duration: 0.8 })
             .to($scroll, { autoAlpha: 0, duration: 0.35 })
-            .to($titleMain, { xPercent: -55, autoAlpha: 0, duration: 0.9 }, '-=0.05')
-            .to($titleMuted, { xPercent: 55, autoAlpha: 0, duration: 0.9 }, '<')
-            .to($lines, { autoAlpha: 0, duration: 0.8 }, '<')
+            .to($titleMain, { xPercent: -55, autoAlpha: 0, duration: 1 })
+            .to($titleMuted, { xPercent: 55, autoAlpha: 0, duration: 1 }, '<')
+            .to($lines, { autoAlpha: 0, duration: 1 }, '<')
+            .to({}, { duration: 0.4 })
             .to(cells, {
                 autoAlpha: 0,
                 scale: 0.72,
-                duration: 0.35,
+                duration: 0.4,
                 stagger: {
-                    amount: 2.2,
+                    amount: 2.6,
                     grid: [PRODUCTS_GRID_ROWS, PRODUCTS_GRID_COLS],
                     from: 'center',
                     axis: null
                 }
-            }, '-=0.35')
-            .to($spots, { y: 0, autoAlpha: 1, duration: 0.45, stagger: 0.08 }, '-=0.7')
-            .to($bar, { y: 0, autoAlpha: 1, duration: 0.4 }, '-=0.35')
+            })
             .addLabel('reveal')
+            .to($spots, { y: 0, autoAlpha: 1, duration: 0.45, stagger: 0.08 }, '-=0.8')
+            .to($bar, { y: 0, autoAlpha: 1, duration: 0.4 }, '-=0.35')
             .to({ value: 0 }, { value: 1, duration: PIN_EXIT_SCREENS })
             .addLabel('exit');
 
@@ -286,18 +288,63 @@ function initLine() {
     });
 }
 
-function initJourney() {
-    const $cta = $('.journey__cta');
+function initLab() {
+    const $cta = $('.lab__cta');
 
     gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
         gsap.timeline({
             scrollTrigger: {
-                trigger: '.journey',
+                trigger: '.lab',
                 start: 'top 75%',
                 toggleActions: 'play none none none',
                 invalidateOnRefresh: true
             }
         }).from($cta, { y: 24, autoAlpha: 0, duration: ANIMATION_DURATION, ease: ANIMATION_EASE });
+    });
+}
+
+function initJourney() {
+    const $journey = $('.journey');
+    const $track = $journey.find('.journey__track');
+    const $steps = $journey.find('.journey-step');
+    const $prev = $journey.find('.journey__nav-btn--prev');
+    const $next = $journey.find('.journey__nav-btn--next');
+    const $head = $journey.find('.journey__title, .journey__nav');
+    const visible = 3;
+    let index = 0;
+
+    const maxIndex = () => Math.max(0, $steps.length - visible);
+
+    const goTo = (next) => {
+        index = Math.max(0, Math.min(next, maxIndex()));
+        const gap = parseFloat(getComputedStyle($track[0]).gap) || 0;
+        const stepWidth = $steps.eq(0).outerWidth() + gap;
+        gsap.to($track[0], { x: -index * stepWidth, duration: 0.5, ease: ANIMATION_EASE, overwrite: true });
+        $prev.toggleClass('is-disabled', index <= 0);
+        $next.toggleClass('is-disabled', index >= maxIndex());
+    };
+
+    $prev.on('click', () => goTo(index - 1));
+    $next.on('click', () => goTo(index + 1));
+    goTo(0);
+
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.timeline({
+            scrollTrigger: {
+                trigger: $journey[0],
+                start: 'top 75%',
+                toggleActions: 'play none none none',
+                invalidateOnRefresh: true
+            }
+        })
+            .from($head, { y: 24, autoAlpha: 0, duration: ANIMATION_DURATION, ease: ANIMATION_EASE })
+            .from($steps, {
+                y: 32,
+                autoAlpha: 0,
+                stagger: 0.12,
+                duration: ANIMATION_DURATION,
+                ease: ANIMATION_EASE
+            }, '-=0.4');
     });
 }
 
@@ -456,13 +503,14 @@ function initSectionScroll(lenis) {
 $(function () {
     gsap.registerPlugin(ScrollTrigger);
     const lenis = initLenis();
-    initHeader();
+    initHeader(lenis);
     initMegamenu(lenis);
     initFormula();
     const scrollStep = initSectionScroll(lenis);
     initBanner(scrollStep);
     initProducts(scrollStep);
     initLine();
+    initLab();
     initJourney();
 
     let refreshTimer;

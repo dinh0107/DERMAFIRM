@@ -502,6 +502,7 @@ a:hover {
 .formula,
 .products,
 .line,
+.lab,
 .journey {
     display: grid;
     grid-template-columns: 100%;
@@ -514,6 +515,7 @@ a:hover {
 .formula > *,
 .products > *,
 .line > *,
+.lab > *,
 .journey > * {
     grid-area: 1 / 1;
 }
@@ -915,21 +917,138 @@ a:hover {
     color: var(--navy-dark);
 }
 
-.journey {
+.lab {
     align-items: end;
     justify-items: center;
     background-color: var(--bg-muted);
 }
 
-.journey__img {
+.lab__img {
     place-self: center;
     width: 100%;
     min-width: 180vh;
 }
 
-.journey__cta {
+.lab__cta {
     z-index: 1;
     margin-bottom: 2.639rem;
+}
+
+.journey {
+    align-items: end;
+    justify-items: stretch;
+    color: var(--navy-dark);
+    background-color: var(--bg-white);
+}
+
+.journey__bg {
+    align-self: stretch;
+    justify-self: stretch;
+    width: 100%;
+    pointer-events: none;
+}
+
+.journey__content {
+    z-index: 1;
+    align-self: end;
+    justify-self: stretch;
+    padding-bottom: 2.778rem;
+}
+
+.journey__head {
+    margin-bottom: 1.944rem;
+}
+
+.journey__title {
+    margin: 0;
+    font-size: 4.167rem;
+    font-weight: var(--fw-regular);
+    line-height: 1.2;
+    letter-spacing: -0.079rem;
+}
+
+.journey__title-accent {
+    color: var(--primary-color);
+}
+
+.journey__nav {
+    gap: 0.556rem;
+    padding-bottom: 0.278rem;
+}
+
+.journey__nav-btn {
+    width: 3.333rem;
+    height: 3.333rem;
+    border: 0.035rem solid var(--border-dark);
+    background-color: var(--bg-muted);
+    color: var(--navy-dark);
+    transition: opacity 0.3s ease;
+}
+
+.journey__nav-btn.is-disabled {
+    pointer-events: none;
+}
+
+.journey__viewport {
+    overflow: hidden;
+}
+
+.journey__track {
+    gap: 2.222rem;
+}
+
+.journey-step {
+    flex: 0 0 calc((100% - 4.444rem) / 3);
+    width: calc((100% - 4.444rem) / 3);
+    gap: 1.111rem;
+}
+
+.journey-step__media {
+    display: grid;
+}
+
+.journey-step__img,
+.journey-step__badge {
+    grid-area: 1 / 1;
+}
+
+.journey-step__badge {
+    place-self: start start;
+    margin: 1.111rem;
+    padding: 0.556rem 1.111rem;
+    font-size: 1.111rem;
+    line-height: 1.3;
+    letter-spacing: -0.021rem;
+    color: var(--text-white);
+    background-color: var(--navy-dark);
+}
+
+.journey-step__info {
+    gap: 0.694rem;
+}
+
+.journey-step__heading {
+    gap: 0.556rem;
+    padding-bottom: 0.556rem;
+    border-bottom: 0.028rem solid var(--border-dark);
+    font-size: 1.667rem;
+    line-height: 1.3;
+    letter-spacing: -0.032rem;
+}
+
+.journey-step__num,
+.journey-step__dash {
+    font-family: var(--font-display);
+    font-style: italic;
+    opacity: 0.6;
+}
+
+.journey-step__desc {
+    font-size: 0.972rem;
+    line-height: 1.5;
+    letter-spacing: -0.015rem;
+    text-align: justify;
+    color: var(--text-soft);
 }
 
 @media (max-width: 991.98px) {
@@ -940,6 +1059,7 @@ a:hover {
     .formula,
     .products,
     .line,
+    .lab,
     .journey {
         height: auto;
         max-height: none;
@@ -1051,19 +1171,66 @@ a:hover {
         font-size: 1.75rem;
     }
 
-    .journey {
+    .lab {
         display: block;
         padding: 0 0 2rem;
         background-color: var(--bg-muted);
     }
 
-    .journey__img {
+    .lab__img {
         width: 100%;
         min-width: 0;
     }
 
-    .journey__cta {
+    .lab__cta {
         margin: 1.5rem auto 0;
+    }
+
+    .journey {
+        display: block;
+        padding: 4rem 0 2.5rem;
+        background-color: var(--bg-white);
+    }
+
+    .journey__bg {
+        display: none;
+    }
+
+    .journey__content {
+        padding-bottom: 0;
+    }
+
+    .journey__head {
+        margin-bottom: 1.5rem;
+    }
+
+    .journey__title {
+        font-size: 2.5rem;
+    }
+
+    .journey__nav {
+        display: none;
+    }
+
+    .journey__viewport {
+        overflow: visible;
+    }
+
+    .journey__track {
+        display: block;
+    }
+
+    .journey-step {
+        width: auto;
+        margin-bottom: 2rem;
+    }
+
+    .journey-step:last-child {
+        margin-bottom: 0;
+    }
+
+    .journey-step__heading {
+        font-size: 1.25rem;
     }
 }
 
