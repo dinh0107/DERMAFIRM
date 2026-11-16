@@ -685,6 +685,7 @@ a:hover {
 .products__lines {
     z-index: 3;
     width: 85.063rem;
+    pointer-events: none;
 }
 
 .products__intro {
@@ -693,6 +694,7 @@ a:hover {
     justify-self: stretch;
     gap: 2.778rem;
     padding: 0 1.143rem;
+    pointer-events: none;
 }
 
 .products__coil {
@@ -723,6 +725,7 @@ a:hover {
 
 .products__scroll {
     gap: 0.417rem;
+    pointer-events: auto;
 }
 
 .products__scroll-icon {
@@ -763,6 +766,7 @@ a:hover {
     align-self: stretch;
     justify-self: stretch;
     overflow: hidden;
+    pointer-events: none;
 }
 
 .line__stage--center {
@@ -829,12 +833,43 @@ a:hover {
     width: 2.639rem;
     height: 2.639rem;
     border-radius: 50%;
+    pointer-events: auto;
     background: radial-gradient(
         circle closest-side,
         var(--spot-core, var(--bg-white)) 42.105%,
         var(--spot-mid, var(--bg-white)) 42.105% 73.684%,
         var(--spot-ring, var(--bg-white)) 73.684% 100%
     );
+}
+
+.line__spot::before,
+.line__spot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 50%;
+    background-color: var(--spot-core, var(--spot-mid, var(--bg-white)));
+    opacity: 0;
+    pointer-events: none;
+    animation: line-spot-radiate 2.8s ease-out infinite;
+}
+
+.line__spot::after {
+    animation-delay: 1.4s;
+}
+
+@keyframes line-spot-radiate {
+    0% {
+        transform: scale(1);
+        opacity: 0.45;
+    }
+
+    70%,
+    100% {
+        transform: scale(2.4);
+        opacity: 0;
+    }
 }
 
 .line__spot:hover,
@@ -917,7 +952,7 @@ a:hover {
 }
 
 .line__bar {
-    z-index: 1;
+    z-index: 2;
     place-self: end stretch;
     margin-bottom: 2.083rem;
 }
@@ -1192,6 +1227,188 @@ a:hover {
     color: var(--primary-color);
 }
 
+.footer {
+    overflow: hidden;
+    padding-top: 4.792rem;
+    background-color: var(--bg-white);
+}
+
+.footer__banner-img {
+    display: block;
+    width: 100%;
+}
+
+.footer__bottom {
+    padding-top: 2.5rem;
+    padding-bottom: 7.708rem;
+}
+
+.footer__stage {
+    display: grid;
+    grid-template-columns: 100%;
+}
+
+.footer__mark,
+.footer__body {
+    grid-area: 1 / 1;
+}
+
+.footer__mark {
+    z-index: 0;
+    align-self: start;
+    height: 0;
+    overflow: visible;
+    font-size: 15.966rem;
+    font-weight: var(--fw-bold);
+    line-height: 1.5;
+    letter-spacing: -0.303rem;
+    text-align: center;
+    white-space: nowrap;
+    color: var(--bg-muted);
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+.footer__mark-a {
+    font-size: 1.356em;
+}
+
+.footer__body {
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 16.25rem;
+}
+
+.footer__main {
+    gap: 2.222rem;
+}
+
+.footer__menus {
+    gap: 4.444rem;
+    padding-top: 0.278rem;
+}
+
+.footer__col {
+    gap: 0.972rem;
+}
+
+.footer__col-title {
+    font-size: 1.111rem;
+    font-weight: var(--fw-bold);
+    line-height: 1.5;
+    letter-spacing: -0.021rem;
+    color: var(--navy-dark);
+}
+
+.footer__links {
+    gap: 0.556rem;
+}
+
+.footer__link {
+    font-size: 0.972rem;
+    line-height: 1.5;
+    letter-spacing: -0.018rem;
+    color: var(--text-soft);
+    transition: color 0.3s ease;
+}
+
+.footer__link:hover {
+    color: var(--navy-dark);
+}
+
+.footer__form {
+    width: 36.111rem;
+    max-width: 100%;
+    margin-top: -12.778rem;
+    padding: 1.111rem 1.944rem 1.389rem;
+    gap: 1.667rem;
+    color: var(--text-white);
+    background-color: var(--navy-dark);
+}
+
+.footer__form-intro {
+    gap: 0.417rem;
+}
+
+.footer__form-title {
+    font-size: 1.736rem;
+    line-height: 1.5;
+    letter-spacing: -0.026rem;
+}
+
+.footer__form-desc {
+    font-size: 0.972rem;
+    line-height: 1.5;
+    letter-spacing: -0.018rem;
+    color: var(--text-white-60);
+}
+
+.footer__form-fields {
+    gap: 1.111rem;
+}
+
+.footer__form-row {
+    gap: 0.833rem;
+}
+
+.footer__field {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    border: 0.035rem solid var(--text-white);
+}
+
+.footer__field--message {
+    min-height: 5.139rem;
+}
+
+.footer__input {
+    width: 100%;
+    padding: 0.833rem;
+    border: 0;
+    font-size: 0.972rem;
+    line-height: 1.2;
+    letter-spacing: -0.015rem;
+    color: var(--text-white);
+    background-color: transparent;
+    outline: none;
+}
+
+.footer__input--message {
+    min-height: 5.139rem;
+    resize: vertical;
+}
+
+.footer__input::placeholder {
+    color: var(--text-white-60);
+}
+
+.footer__submit {
+    width: 8.889rem;
+    padding: 0.833rem 1.667rem;
+    border: 0;
+    font-size: 0.972rem;
+    line-height: 1.5;
+    letter-spacing: -0.018rem;
+    color: var(--text-white);
+    background-color: var(--primary-color);
+    transition: background-color 0.3s ease;
+}
+
+.footer__submit:hover {
+    background-color: var(--primary-hover);
+}
+
+.footer__copy {
+    font-size: 0.972rem;
+    line-height: 1.2;
+    letter-spacing: -0.015rem;
+    color: var(--text-soft);
+}
+
 @media (max-width: 991.98px) {
     html {
         font-size: 87.5%;
@@ -1411,6 +1628,45 @@ a:hover {
         width: 7.5rem;
         max-width: 35%;
     }
+
+    .footer {
+        padding-top: 0;
+    }
+
+    .footer__bottom {
+        padding: 2rem 0;
+    }
+
+    .footer__body {
+        min-height: 0;
+        gap: 2.5rem;
+    }
+
+    .footer__main {
+        flex-direction: column-reverse;
+        align-items: stretch;
+        gap: 2.5rem;
+    }
+
+    .footer__form {
+        width: 100%;
+        margin-top: 0;
+    }
+
+    .footer__form-row {
+        flex-direction: column;
+    }
+
+    .footer__menus {
+        flex-wrap: wrap;
+        gap: 1.5rem 2rem;
+        padding-top: 0;
+    }
+
+    .footer__mark {
+        font-size: 4rem;
+        letter-spacing: -0.08rem;
+    }
 }
 
 @media (max-width: 575.98px) {
@@ -1429,5 +1685,12 @@ a:hover {
 
     .megamenu__bottom-link {
         font-size: 1.5rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .line__spot::before,
+    .line__spot::after {
+        animation: none;
     }
 }

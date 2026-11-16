@@ -20,7 +20,7 @@ const FORMULA_TITLE_SHIFT = -16.944;
 const FORMULA_BOTTLE_SHIFT = { x: -26.75, y: -3.264 };
 const FORMULA_LIST_OFFSET = 19.028;
 const PRODUCTS_PIN_SCREENS = 3.5;
-const PIN_EXIT_SCREENS = 0.6;
+const PIN_EXIT_SCREENS = 0.25;
 const PRODUCTS_GRID_COLS = 16;
 const PRODUCTS_GRID_ROWS = 10;
 
@@ -150,7 +150,7 @@ function initFormula() {
             .addLabel('exit');
 
         $formula.data('scrollPoints', () => (
-            ['intro', ...$items.toArray().map((_, index) => `item-${index}`), 'exit']
+            ['intro', ...$items.toArray().map((_, index) => `item-${index}`)]
                 .map((label) => tl.scrollTrigger.labelToScroll(label))
         ));
         return () => $formula.removeData('scrollPoints');
@@ -249,7 +249,7 @@ function initProducts(scrollStep) {
             .addLabel('exit');
 
         $products.data('scrollPoints', () => (
-            ['intro', 'reveal', 'exit'].map((label) => tl.scrollTrigger.labelToScroll(label))
+            ['intro', 'reveal'].map((label) => tl.scrollTrigger.labelToScroll(label))
         ));
         return () => {
             $products.removeData('scrollPoints');
@@ -410,6 +410,10 @@ function initSectionScroll(lenis) {
             const getInnerPoints = $(section).data('scrollPoints');
             return getInnerPoints ? getInnerPoints() : [getSectionStart(section)];
         });
+        const footer = document.querySelector('.footer');
+        if (footer) {
+            points.push(footer.getBoundingClientRect().top + window.scrollY);
+        }
         return [...new Set(points.map(Math.round))].sort((a, b) => a - b);
     };
 

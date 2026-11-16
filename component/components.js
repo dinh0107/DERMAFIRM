@@ -181,5 +181,86 @@
     if (!customElements.get('app-header')) {
         customElements.define('app-header', AppHeader);
     }
+
+    const footerTemplate = `
+<footer class="footer">
+    <img class="footer__banner-img w-100" src="./images/footer-banner.jpg" alt="Chăm sóc làn da cùng DERMAFIRM" loading="lazy">
+    <div class="footer__bottom">
+        <div class="container">
+            <div class="footer__stage">
+                <div class="footer__mark" aria-hidden="true">DERM<span class="footer__mark-a">A</span>FIRM</div>
+                <div class="footer__body">
+                    <div class="footer__main d-flex justify-content-between align-items-start">
+                        <div class="footer__menus d-flex">
+                            <div class="footer__col d-flex flex-column">
+                                <div class="footer__col-title">DERMAFIRM</div>
+                                <div class="footer__links d-flex flex-column">
+                                    <a href="./gioi-thieu.html" class="footer__link">Giới thiệu về chúng tôi</a>
+                                    <a href="./cong-nghe.html" class="footer__link">Công nghệ đột phá</a>
+                                    <a href="./chuyen-gia.html" class="footer__link">Đội ngũ chuyên gia</a>
+                                </div>
+                            </div>
+                            <div class="footer__col d-flex flex-column">
+                                <div class="footer__col-title">SẢN PHẨM</div>
+                                <div class="footer__links d-flex flex-column">
+                                    <a href="./san-pham-chuyen-nghiep.html" class="footer__link">Sản phẩm Chuyên nghiệp</a>
+                                    <a href="./san-pham-homecare.html" class="footer__link">Sản phẩm Homecare</a>
+                                </div>
+                            </div>
+                            <div class="footer__col d-flex flex-column">
+                                <div class="footer__col-title">CHÍNH SÁCH</div>
+                                <div class="footer__links d-flex flex-column">
+                                    <a href="./chinh-sach.html#bao-mat" class="footer__link">Chính sách bảo mật</a>
+                                    <a href="./chinh-sach.html#dieu-khoan" class="footer__link">Điều khoản sử dụng</a>
+                                    <a href="./chinh-sach.html#rieng-tu" class="footer__link">Chính sách quyền riêng tư</a>
+                                </div>
+                            </div>
+                            <div class="footer__col d-flex flex-column">
+                                <div class="footer__col-title">KẾT NỐI</div>
+                                <div class="footer__links d-flex flex-column">
+                                    <a href="https://facebook.com" class="footer__link" target="_blank" rel="noopener noreferrer">Facebook</a>
+                                    <a href="https://instagram.com" class="footer__link" target="_blank" rel="noopener noreferrer">Instagram</a>
+                                    <a href="https://tiktok.com" class="footer__link" target="_blank" rel="noopener noreferrer">Tiktok</a>
+                                </div>
+                            </div>
+                        </div>
+                        <form class="footer__form d-flex flex-column" action="./lien-he.html" method="post">
+                            <div class="footer__form-intro d-flex flex-column">
+                                <div class="footer__form-title">Chăm sóc làn da của bạn mỗi ngày</div>
+                                <div class="footer__form-desc">Hãy để lại thông tin, đội ngũ tư vấn của chúng tôi sẽ liên hệ trong thời gian sớm nhất, giải đáp mọi thắc mắc và đồng hành cùng bạn.</div>
+                            </div>
+                            <div class="footer__form-fields d-flex flex-column">
+                                <div class="footer__form-row d-flex">
+                                    <label class="footer__field">
+                                        <input class="footer__input" type="text" name="name" placeholder="Họ và tên *" required autocomplete="name" aria-label="Họ và tên">
+                                    </label>
+                                    <label class="footer__field">
+                                        <input class="footer__input" type="tel" name="phone" placeholder="Số điện thoại *" required autocomplete="tel" aria-label="Số điện thoại">
+                                    </label>
+                                </div>
+                                <label class="footer__field footer__field--message">
+                                    <textarea class="footer__input footer__input--message" name="message" rows="3" placeholder="Lời nhắn của bạn cho chúng tôi" aria-label="Lời nhắn"></textarea>
+                                </label>
+                            </div>
+                            <button type="submit" class="footer__submit">Gửi thông tin</button>
+                        </form>
+                    </div>
+                    <div class="footer__copy">Copyright 2026 by DERMAFIRM. All rights reserved.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+`;
+
+    class AppFooter extends HTMLElement {
+        connectedCallback() {
+            this.innerHTML = footerTemplate;
+        }
+    }
+
+    if (!customElements.get('app-footer')) {
+        customElements.define('app-footer', AppFooter);
+    }
 })();
 
