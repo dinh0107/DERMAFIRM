@@ -1,0 +1,471 @@
+const HEADER_SCROLL_OFFSET = 1;
+const ANIMATION_DURATION = 0.8;
+const ANIMATION_EASE = 'power2.out';
+const SECTION_DURATION = 1.2;
+const SECTION_DURATION_PER_VIEWPORT = 0.75;
+const SECTION_DURATION_MAX = 2.3;
+const SECTION_EASE = (t) => t * t * (3 - 2 * t);
+const PIN_SCRUB = 0.35;
+const SECTION_SETTLE = 0.38;
+const SECTION_SNAP_GAP = 8;
+const WHEEL_UNLOCK_IDLE = 100;
+const TRACKPAD_UNLOCK_IDLE = 180;
+const WHEEL_GESTURE_END = 220;
+const TRACKPAD_STEP_DELTA = 28;
+const MOUSE_WHEEL_DELTA = 50;
+const SWIPE_THRESHOLD = 40;
+const DESKTOP_QUERY = '(min-width: 992px)';
+const SCROLL_KEYS = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 };
+const FORMULA_TITLE_SHIFT = -16.944;
+const FORMULA_BOTTLE_SHIFT = { x: -26.75, y: -3.264 };
+const FORMULA_LIST_OFFSET = 19.028;
+const PRODUCTS_PIN_SCREENS = 4;
+const PIN_EXIT_SCREENS = 0.6;
+const PRODUCTS_GRID_COLS = 16;
+const PRODUCTS_GRID_ROWS = 10;
+
+const remToPx = (rem) => rem * parseFloat(getComputedStyle(document.documentElement).fontSize);
+
+function initLenis() {
+    const lenis = new Lenis();
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add((time) => lenis.raf(time * 1000));
+    gsap.ticker.lagSmoothing(0);
+    return lenis;
+}
+
+function initHeader() {
+    const $lang = $('#langSelector');
+
+    ScrollTrigger.create({
+        start: HEADER_SCROLL_OFFSET,
+        end: 'max',
+        toggleClass: { targets: '.header', className: 'header--scrolled' }
+    });
+
+    $('#langToggle').on('click', (event) => {
+        event.stopPropagation();
+        $lang.toggleClass('header__lang--open');
+    });
+
+    $(document).on('click', () => $lang.removeClass('header__lang--open'));
+}
+
+function initMegamenu(lenis) {
+    const $menu = $('#megamenu');
+    const $toggle = $('#menuToggle');
+    const $preview = $('#menuPreview');
+    const $imgLinks = $menu.find('[data-img]');
+    const defaultSrc = $preview.attr('src');
+
+    const setPreview = (src) => {
+        if ($preview.attr('src') === src) return;
+        $preview.attr('src', src);
+        gsap.fromTo($preview, { autoAlpha: 0 }, { autoAlpha: 1, duration: ANIMATION_DURATION, ease: ANIMATION_EASE });
+    };
+
+    const toggleMenu = (open) => {
+        $menu.toggleClass('megamenu--open', open).attr('aria-hidden', !open);
+        if (open) {
+            lenis.stop();
+        } else {
+            lenis.start();
+            setPreview(defaultSrc);
+        }
+    };
+
+    $toggle.one('click', () => $imgLinks.each((_, link) => { new Image().src = link.dataset.img; }));
+    $toggle.on('click', () => toggleMenu(true));
+    $('#menuClose').on('click', () => toggleMenu(false));
+    $(document).on('keydown', (event) => {
+        if (event.key === 'Escape') toggleMenu(false);
+    });
+
+    $imgLinks.on('mouseenter', function () {
+        setPreview($(this).data('img'));
+    });
+    $menu.find('.megamenu__list').on('mouseleave', () => setPreview(defaultSrc));
+}
+
+function initBanner(scrollStep) {
+    const $banner = $('.banner');
+    const $scroll = $banner.find('.banner__scroll');
+
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+        const tl = gsap.timeline({ paused: true })
+            .from($scroll, { yPercent: -50, autoAlpha: 0, duration: ANIMATION_DURATION, ease: ANIMATION_EASE })
+            .to($scroll.find('i'), { yPercent: 15, duration: ANIMATION_DURATION, ease: 'sine.inOut', repeat: -1, yoyo: true });
+
+        ScrollTrigger.create({
+            trigger: $banner[0],
+            start: 'top center',
+            end: 'bottom center',
+            onEnter: () => tl.play(),
+            onEnterBack: () => tl.play()
+        });
+    });
+
+    $scroll.on('click', () => scrollStep(1));
+}
+
+function initFormula() {
+    const $formula = $('.formula');
+    const $items = $formula.find('.formula__item');
+
+    gsap.matchMedia().add(DESKTOP_QUERY, () => {
+        gsap.set($items.slice(1), { yPercent: 100, autoAlpha: 0 });
+
+        const tl = gsap.timeline({
+            defaults: { ease: 'none', duration: 1 },
+            scrollTrigger: {
+                trigger: $formula[0],
+                start: 'top top',
+                end: () => `+=${window.innerHeight * ($items.length + PIN_EXIT_SCREENS)}`,
+                pin: true,
+                scrub: PIN_SCRUB,
+                anticipatePin: 1,
+                fastScrollEnd: true,
+                invalidateOnRefresh: true,
+                refreshPriority: 1
+            }
+        });
+
+        tl.addLabel('intro')
+            .to($formula.find('.formula__title'), { y: () => remToPx(FORMULA_TITLE_SHIFT) })
+            .to($formula.find('.formula__bottle'), {
+                x: () => remToPx(FORMULA_BOTTLE_SHIFT.x),
+                y: () => remToPx(FORMULA_BOTTLE_SHIFT.y)
+            }, '<')
+            .fromTo($formula.find('.formula__list'), { y: () => remToPx(FORMULA_LIST_OFFSET), autoAlpha: 0 }, { y: 0, autoAlpha: 1 }, '<');
+
+        tl.addLabel('item-0');
+        $items.slice(0, -1).each((index) => {
+            tl.to($items.eq(index), { yPercent: -100, autoAlpha: 0, duration: 1 })
+                .to($items.eq(index + 1), { yPercent: 0, autoAlpha: 1, duration: 1 }, '<')
+                .addLabel(`item-${index + 1}`);
+        });
+        tl.to({ value: 0 }, { value: 1, duration: PIN_EXIT_SCREENS })
+            .addLabel('exit');
+
+        $formula.data('scrollPoints', () => (
+            ['intro', ...$items.toArray().map((_, index) => `item-${index}`), 'exit']
+                .map((label) => tl.scrollTrigger.labelToScroll(label))
+        ));
+        return () => $formula.removeData('scrollPoints');
+    });
+}
+
+function buildProductsGrid($coil) {
+    const cols = PRODUCTS_GRID_COLS;
+    const rows = PRODUCTS_GRID_ROWS;
+    const cells = [];
+
+    $coil.empty();
+    $coil.css({
+        gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+        gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`
+    });
+
+    for (let row = 0; row < rows; row += 1) {
+        for (let col = 0; col < cols; col += 1) {
+            const cell = document.createElement('span');
+            cell.className = 'products__coil-cell';
+            $coil[0].appendChild(cell);
+            cells.push(cell);
+        }
+    }
+
+    gsap.set(cells, {
+        autoAlpha: 1,
+        scale: 1,
+        transformOrigin: '50% 50%',
+        force3D: true
+    });
+
+    return cells;
+}
+
+function initProducts(scrollStep) {
+    const $products = $('.products');
+    const $intro = $products.find('.products__intro');
+    const $lines = $products.find('.products__lines');
+    const $coil = $products.find('.products__coil');
+    const $reveal = $products.find('.products__reveal');
+    const $bar = $reveal.find('.line__bar');
+    const $spots = $reveal.find('.line__spot');
+    const $scroll = $products.find('.products__scroll');
+
+    gsap.matchMedia().add(`${DESKTOP_QUERY} and (prefers-reduced-motion: no-preference)`, () => {
+        const cells = buildProductsGrid($coil);
+        gsap.set($bar, { y: 32, autoAlpha: 0 });
+        gsap.set($spots, { y: 20, autoAlpha: 0 });
+
+        const tl = gsap.timeline({
+            defaults: { ease: 'none', force3D: true },
+            scrollTrigger: {
+                trigger: $products[0],
+                start: 'top top',
+                end: () => `+=${window.innerHeight * (PRODUCTS_PIN_SCREENS + PIN_EXIT_SCREENS)}`,
+                pin: true,
+                scrub: PIN_SCRUB,
+                anticipatePin: 1,
+                fastScrollEnd: true,
+                invalidateOnRefresh: true,
+                refreshPriority: 1
+            }
+        });
+
+        tl.addLabel('intro')
+            .to($scroll, { autoAlpha: 0, duration: 0.3 })
+            .to([$intro, $lines], { autoAlpha: 0, duration: 0.55 }, '-=0.05')
+            .to(cells, {
+                autoAlpha: 0,
+                scale: 0.72,
+                duration: 0.35,
+                stagger: {
+                    amount: 2.2,
+                    grid: [PRODUCTS_GRID_ROWS, PRODUCTS_GRID_COLS],
+                    from: 'center',
+                    axis: null
+                }
+            }, '-=0.15')
+            .to($spots, { y: 0, autoAlpha: 1, duration: 0.45, stagger: 0.08 }, '-=0.7')
+            .to($bar, { y: 0, autoAlpha: 1, duration: 0.4 }, '-=0.35')
+            .addLabel('reveal')
+            .to({ value: 0 }, { value: 1, duration: PIN_EXIT_SCREENS })
+            .addLabel('exit');
+
+        $products.data('scrollPoints', () => (
+            ['intro', 'reveal', 'exit'].map((label) => tl.scrollTrigger.labelToScroll(label))
+        ));
+        return () => {
+            $products.removeData('scrollPoints');
+            $coil.empty().css({ gridTemplateColumns: '', gridTemplateRows: '' });
+            gsap.set([$coil, $bar, $spots, $intro, $lines, $scroll], { clearProps: 'all' });
+        };
+    });
+
+    $scroll.on('click', () => scrollStep(1));
+}
+
+function initLine() {
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+        $('.line').each((_, section) => {
+            const $section = $(section);
+            const $bar = $section.find('.line__bar');
+            const $spots = $section.find('.line__spot');
+
+            gsap.timeline({
+                scrollTrigger: {
+                    trigger: section,
+                    start: 'top 75%',
+                    toggleActions: 'play none none none',
+                    invalidateOnRefresh: true
+                }
+            })
+                .from($bar, { y: 32, autoAlpha: 0, duration: ANIMATION_DURATION, ease: ANIMATION_EASE })
+                .from($spots, {
+                    scale: 0.5,
+                    autoAlpha: 0,
+                    stagger: 0.06,
+                    duration: ANIMATION_DURATION,
+                    ease: ANIMATION_EASE
+                }, '-=0.4');
+        });
+    });
+}
+
+function initJourney() {
+    const $cta = $('.journey__cta');
+
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.timeline({
+            scrollTrigger: {
+                trigger: '.journey',
+                start: 'top 75%',
+                toggleActions: 'play none none none',
+                invalidateOnRefresh: true
+            }
+        }).from($cta, { y: 24, autoAlpha: 0, duration: ANIMATION_DURATION, ease: ANIMATION_EASE });
+    });
+}
+
+function getSectionStart(section) {
+    const pin = ScrollTrigger.getAll().find((trigger) => trigger.trigger === section && trigger.pin);
+    if (pin) return pin.start;
+    return section.getBoundingClientRect().top + window.scrollY;
+}
+
+function initSectionScroll(lenis) {
+    let locked = false;
+    let wheelArmedAt = 0;
+    let wheelAcc = 0;
+    let wheelIdleTimer = 0;
+    let usingTrackpad = false;
+    let touchStartY = 0;
+    let failSafeTimer = 0;
+    const sections = $('.scroll-section').toArray();
+
+    const getPoints = () => {
+        const points = sections.flatMap((section) => {
+            const getInnerPoints = $(section).data('scrollPoints');
+            return getInnerPoints ? getInnerPoints() : [getSectionStart(section)];
+        });
+        return [...new Set(points.map(Math.round))].sort((a, b) => a - b);
+    };
+
+    const nearestPoint = (value, points) => points.reduce((best, point) => (
+        Math.abs(point - value) < Math.abs(best - value) ? point : best
+    ));
+
+    const unlock = () => {
+        locked = false;
+        clearTimeout(failSafeTimer);
+        wheelArmedAt = performance.now() + (usingTrackpad ? TRACKPAD_UNLOCK_IDLE : WHEEL_UNLOCK_IDLE);
+    };
+
+    const finishStep = (target) => {
+        lenis.scrollTo(target, { immediate: true, force: true });
+        ScrollTrigger.update();
+        failSafeTimer = setTimeout(unlock, SECTION_SETTLE * 1000);
+    };
+
+    const scrollStep = (direction) => {
+        if (locked) return;
+        const points = getPoints();
+        if (!points.length) return;
+
+        const current = lenis.scroll;
+        const anchor = nearestPoint(current, points);
+        const from = Math.abs(anchor - current) <= SECTION_SNAP_GAP ? anchor : current;
+        const target = direction > 0
+            ? points.find((point) => point > from + SECTION_SNAP_GAP)
+            : [...points].reverse().find((point) => point < from - SECTION_SNAP_GAP);
+        if (target === undefined) return;
+
+        const viewports = Math.abs(target - current) / window.innerHeight;
+        const duration = Math.min(
+            SECTION_DURATION_MAX,
+            Math.max(SECTION_DURATION, viewports * SECTION_DURATION_PER_VIEWPORT)
+        );
+
+        locked = true;
+        wheelAcc = 0;
+        clearTimeout(failSafeTimer);
+        lenis.scrollTo(target, {
+            duration,
+            easing: SECTION_EASE,
+            lock: true,
+            force: true,
+            onComplete: () => finishStep(target)
+        });
+        failSafeTimer = setTimeout(() => {
+            if (!locked) return;
+            finishStep(target);
+        }, (duration + 0.5) * 1000);
+    };
+
+    scrollStep.isMoving = () => locked;
+
+    const onWheel = (event) => {
+        if (locked) {
+            event.preventDefault();
+            return;
+        }
+        event.preventDefault();
+        if (!event.deltaY) return;
+
+        const now = performance.now();
+        const absDelta = Math.abs(event.deltaY);
+        const isTrackpad = event.deltaMode === 0 && absDelta < MOUSE_WHEEL_DELTA;
+        usingTrackpad = isTrackpad;
+
+        clearTimeout(wheelIdleTimer);
+        wheelIdleTimer = setTimeout(() => {
+            wheelAcc = 0;
+        }, WHEEL_GESTURE_END);
+
+        if (now < wheelArmedAt) return;
+
+        if (isTrackpad) {
+            wheelAcc += event.deltaY;
+            if (Math.abs(wheelAcc) < TRACKPAD_STEP_DELTA) return;
+            const direction = Math.sign(wheelAcc);
+            wheelAcc = 0;
+            scrollStep(direction);
+            return;
+        }
+
+        scrollStep(Math.sign(event.deltaY));
+    };
+
+    const onKeydown = (event) => {
+        const direction = SCROLL_KEYS[event.key];
+        if (!direction || locked || $(event.target).is('input, textarea')) return;
+        event.preventDefault();
+        scrollStep(direction);
+    };
+
+    const onTouchStart = (event) => {
+        touchStartY = event.touches[0].clientY;
+    };
+
+    const onTouchMove = (event) => {
+        if (locked) event.preventDefault();
+    };
+
+    const onTouchEnd = (event) => {
+        if (locked) return;
+        const distance = touchStartY - event.changedTouches[0].clientY;
+        if (Math.abs(distance) > SWIPE_THRESHOLD) scrollStep(Math.sign(distance));
+    };
+
+    gsap.matchMedia().add(DESKTOP_QUERY, () => {
+        lenis.options.smoothWheel = false;
+        window.addEventListener('wheel', onWheel, { passive: false });
+        window.addEventListener('touchstart', onTouchStart, { passive: true });
+        window.addEventListener('touchmove', onTouchMove, { passive: false });
+        window.addEventListener('touchend', onTouchEnd);
+        $(document).on('keydown', onKeydown);
+
+        return () => {
+            clearTimeout(failSafeTimer);
+            lenis.options.smoothWheel = true;
+            window.removeEventListener('wheel', onWheel);
+            window.removeEventListener('touchstart', onTouchStart);
+            window.removeEventListener('touchmove', onTouchMove);
+            window.removeEventListener('touchend', onTouchEnd);
+            $(document).off('keydown', onKeydown);
+        };
+    });
+
+    return scrollStep;
+}
+
+$(function () {
+    gsap.registerPlugin(ScrollTrigger);
+    const lenis = initLenis();
+    initHeader();
+    initMegamenu(lenis);
+    initFormula();
+    const scrollStep = initSectionScroll(lenis);
+    initBanner(scrollStep);
+    initProducts(scrollStep);
+    initLine();
+    initJourney();
+
+    let refreshTimer;
+    const refreshScroll = () => {
+        clearTimeout(refreshTimer);
+        refreshTimer = setTimeout(() => {
+            if (scrollStep.isMoving()) {
+                refreshScroll();
+                return;
+            }
+            ScrollTrigger.refresh();
+        }, 200);
+    };
+    $(window).on('load', refreshScroll);
+    $('main img, main video').on('load', refreshScroll);
+    ScrollTrigger.refresh();
+});
