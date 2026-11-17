@@ -16,7 +16,7 @@ const SCROLL_KEYS = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1
 const FORMULA_TITLE_SHIFT = -16.944;
 const FORMULA_BOTTLE_SHIFT = { x: -26.75, y: -3.264 };
 const FORMULA_LIST_OFFSET = 19.028;
-const PRODUCTS_PIN_SCREENS = 2.2;
+const PRODUCTS_PIN_SCREENS = 2;
 const PIN_EXIT_SCREENS = 0.25;
 const PRODUCTS_GRID_COLS = 16;
 const PRODUCTS_GRID_ROWS = 10;
@@ -359,24 +359,23 @@ function initProducts(scrollStep) {
             .from($scroll, { y: 12, autoAlpha: 0, duration: 0.3 }, 0.06)
             .from($lines, { autoAlpha: 0, duration: 0.35 }, 0)
             .addLabel('intro')
-            .to($scroll, { autoAlpha: 0, duration: 0.25 })
-            .to($titleMain, { xPercent: -45, autoAlpha: 0, duration: 0.7 })
-            .to($titleMuted, { xPercent: 45, autoAlpha: 0, duration: 0.7 }, '<')
-            .to($lines, { autoAlpha: 0, duration: 0.7 }, '<')
+            .to($scroll, { autoAlpha: 0, duration: 0.4 })
+            .to($titleMain, { xPercent: -45, autoAlpha: 0, duration: 1 })
+            .to($titleMuted, { xPercent: 45, autoAlpha: 0, duration: 1 }, '<')
+            .to($lines, { autoAlpha: 0, duration: 1 }, '<')
             .to(cells, {
                 autoAlpha: 0,
                 scale: 0.72,
-                duration: 0.25,
+                duration: 0.35,
                 stagger: {
-                    amount: 0.7,
+                    amount: 0.9,
                     grid: [PRODUCTS_GRID_ROWS, PRODUCTS_GRID_COLS],
                     from: 'center',
                     axis: null
                 }
-            }, '<')
-            .to($spots, { y: 0, autoAlpha: 1, duration: 0.7, ease: 'power2.out', stagger: 0.05 }, '<0.15')
-            .to($bar, { y: 0, autoAlpha: 1, duration: 0.8, ease: 'power2.out' }, '<0.08')
-            .to({}, { duration: 0.7 })
+            }, '<0.2')
+            .to($spots, { y: 0, autoAlpha: 1, duration: 0.8, ease: 'power2.out', stagger: 0.05 }, '<0.35')
+            .to($bar, { y: 0, autoAlpha: 1, duration: 0.9, ease: 'power2.out' }, '<0.1')
             .addLabel('reveal')
             .to({ value: 0 }, { value: 1, duration: PIN_EXIT_SCREENS })
             .addLabel('exit');
@@ -578,10 +577,15 @@ function initSectionScroll(lenis) {
     };
 
     const goTo = (target, direction) => {
-        const soften = direction < 0 && isProductsPoint(target);
+        const onProducts = isProductsPoint(lenis.scroll);
+        const toProducts = isProductsPoint(target);
+        const soften = direction < 0 && toProducts;
+        const leavingProducts = direction > 0 && onProducts && !toProducts;
         const duration = soften
             ? Math.min(STEP_DURATION_MAX, Math.max(3.6, stepDuration(lenis.scroll, target)))
-            : stepDuration(lenis.scroll, target);
+            : leavingProducts
+                ? Math.min(STEP_DURATION_MAX, Math.max(2.4, stepDuration(lenis.scroll, target)))
+                : stepDuration(lenis.scroll, target);
         const state = { y: lenis.scroll };
         lenis.stop();
         gsap.killTweensOf(state);
