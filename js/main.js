@@ -2,10 +2,9 @@ const HEADER_SCROLL_OFFSET = 1;
 const ANIMATION_DURATION = 0.8;
 const ANIMATION_EASE = 'power2.out';
 const STEP_DURATION_MIN = 1.6;
-const STEP_DURATION_MAX = 3.8;
-const STEP_DURATION_PER_VH = 1.15;
+const STEP_DURATION_MAX = 6;
+const STEP_DURATION_PER_VH = 1.6;
 const STEP_EASE = 'sine.inOut';
-const PIN_SCRUB = true;
 const SECTION_SETTLE = 0.12;
 const SECTION_SNAP_GAP = 8;
 const WHEEL_UNLOCK_IDLE = 160;
@@ -17,7 +16,7 @@ const SCROLL_KEYS = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1
 const FORMULA_TITLE_SHIFT = -16.944;
 const FORMULA_BOTTLE_SHIFT = { x: -26.75, y: -3.264 };
 const FORMULA_LIST_OFFSET = 19.028;
-const PRODUCTS_PIN_SCREENS = 3.5;
+const PRODUCTS_PIN_SCREENS = 2.2;
 const PIN_EXIT_SCREENS = 0.25;
 const PRODUCTS_GRID_COLS = 16;
 const PRODUCTS_GRID_ROWS = 10;
@@ -202,23 +201,67 @@ function initFormula() {
     const $items = $formula.find('.formula__item');
 
     gsap.matchMedia().add(DESKTOP_QUERY, () => {
+        const nodes = $items.toArray();
+        const setters = nodes.map((node) => ({
+            y: gsap.quickSetter(node, 'y', 'px'),
+            opacity: gsap.quickSetter(node, 'opacity')
+        }));
         const travel = () => $list[0].offsetHeight || 0;
+        let tl;
 
-        gsap.set($items, { force3D: true });
-        gsap.set($items.eq(0), { y: 0, opacity: 1 });
-        gsap.set($items.slice(1), { y: travel, opacity: 0 });
+        const placeItems = (time) => {
+            const dist = travel();
+            const last = nodes.length - 1;
+            let index = 0;
+            let progress = 1;
 
-        const tl = gsap.timeline({
-            defaults: { ease: 'none', duration: 1, force3D: true },
+            for (let i = 0; i < last; i += 1) {
+                const start = tl.labels[`item-${i}`];
+                const end = tl.labels[`item-${i + 1}`];
+                if (time < start) break;
+                if (time >= end) {
+                    index = i + 1;
+                    continue;
+                }
+                index = i;
+                progress = (time - start) / (end - start);
+                break;
+            }
+
+            setters.forEach((set, item) => {
+                if (progress < 1 && item === index) {
+                    set.y(-dist * progress);
+                    set.opacity(1 - progress);
+                } else if (progress < 1 && item === index + 1) {
+                    set.y(dist * (1 - progress));
+                    set.opacity(progress);
+                } else if (item === index) {
+                    set.y(0);
+                    set.opacity(1);
+                } else if (item < index) {
+                    set.y(-dist);
+                    set.opacity(0);
+                } else {
+                    set.y(dist);
+                    set.opacity(0);
+                }
+            });
+        };
+
+        gsap.set(nodes, { force3D: true });
+
+        tl = gsap.timeline({
+            defaults: { ease: 'none', duration: 1 },
             scrollTrigger: {
                 trigger: $formula[0],
                 start: 'top top',
-                end: () => `+=${window.innerHeight * ($items.length + PIN_EXIT_SCREENS)}`,
+                end: () => `+=${window.innerHeight * (nodes.length + PIN_EXIT_SCREENS)}`,
                 pin: true,
-                scrub: 0.6,
+                scrub: true,
                 anticipatePin: 1,
                 invalidateOnRefresh: true,
-                refreshPriority: 1
+                refreshPriority: 1,
+                onUpdate: (self) => placeItems(self.progress * tl.duration())
             }
         });
 
@@ -231,18 +274,20 @@ function initFormula() {
             .fromTo($list, { y: () => remToPx(FORMULA_LIST_OFFSET), opacity: 0 }, { y: 0, opacity: 1 }, '<');
 
         tl.addLabel('item-0');
-        $items.slice(0, -1).each((index) => {
-            tl.to($items.eq(index), { y: () => -travel(), opacity: 0, duration: 1 })
-                .to($items.eq(index + 1), { y: 0, opacity: 1, duration: 1 }, '<')
-                .addLabel(`item-${index + 1}`);
+        nodes.slice(0, -1).forEach((_, index) => {
+            tl.to({}, { duration: 1 }).addLabel(`item-${index + 1}`);
         });
         tl.to({}, { duration: PIN_EXIT_SCREENS }).addLabel('exit');
+        placeItems(0);
 
         $formula.data('scrollPoints', () => (
-            ['intro', ...$items.toArray().map((_, index) => `item-${index}`)]
+            ['intro', ...nodes.map((_, index) => `item-${index}`)]
                 .map((label) => tl.scrollTrigger.labelToScroll(label))
         ));
-        return () => $formula.removeData('scrollPoints');
+        return () => {
+            $formula.removeData('scrollPoints');
+            gsap.set(nodes, { clearProps: 'transform,opacity' });
+        };
     });
 }
 
@@ -302,37 +347,35 @@ function initProducts(scrollStep) {
                 start: 'top top',
                 end: () => `+=${window.innerHeight * (PRODUCTS_PIN_SCREENS + PIN_EXIT_SCREENS)}`,
                 pin: true,
-                scrub: PIN_SCRUB,
+                scrub: true,
                 anticipatePin: 1,
                 invalidateOnRefresh: true,
                 refreshPriority: 1
             }
         });
 
-        tl.from($titleMain, { y: 36, autoAlpha: 0, duration: 1.1 }, 0)
-            .from($titleMuted, { y: 36, autoAlpha: 0, duration: 1.1 }, 0.12)
-            .from($scroll, { y: 20, autoAlpha: 0, duration: 0.9 }, 0.22)
-            .from($lines, { autoAlpha: 0, duration: 1.1 }, 0)
+        tl.from($titleMain, { y: 24, autoAlpha: 0, duration: 0.35 }, 0)
+            .from($titleMuted, { y: 24, autoAlpha: 0, duration: 0.35 }, 0.04)
+            .from($scroll, { y: 12, autoAlpha: 0, duration: 0.3 }, 0.06)
+            .from($lines, { autoAlpha: 0, duration: 0.35 }, 0)
             .addLabel('intro')
-            .to({}, { duration: 0.5 })
-            .to($scroll, { autoAlpha: 0, duration: 0.4 })
-            .to($titleMain, { xPercent: -45, autoAlpha: 0, duration: 1 })
-            .to($titleMuted, { xPercent: 45, autoAlpha: 0, duration: 1 }, '<')
-            .to($lines, { autoAlpha: 0, duration: 1 }, '<')
+            .to($scroll, { autoAlpha: 0, duration: 0.25 })
+            .to($titleMain, { xPercent: -45, autoAlpha: 0, duration: 0.7 })
+            .to($titleMuted, { xPercent: 45, autoAlpha: 0, duration: 0.7 }, '<')
+            .to($lines, { autoAlpha: 0, duration: 0.7 }, '<')
             .to(cells, {
                 autoAlpha: 0,
                 scale: 0.72,
-                duration: 0.3,
+                duration: 0.25,
                 stagger: {
-                    amount: 1.2,
+                    amount: 0.7,
                     grid: [PRODUCTS_GRID_ROWS, PRODUCTS_GRID_COLS],
                     from: 'center',
                     axis: null
                 }
-            })
-            .to($spots, { y: 0, autoAlpha: 1, duration: 0.35, stagger: 0.06 }, '-=0.4')
-            .to($bar, { y: 0, autoAlpha: 1, duration: 0.3 }, '-=0.2')
-            .to({}, { duration: 0.6 })
+            }, '<')
+            .to($spots, { y: 0, autoAlpha: 1, duration: 0.35, stagger: 0.05 }, '<0.2')
+            .to($bar, { y: 0, autoAlpha: 1, duration: 0.35 }, '<')
             .addLabel('reveal')
             .to({ value: 0 }, { value: 1, duration: PIN_EXIT_SCREENS })
             .addLabel('exit');
