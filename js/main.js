@@ -1,18 +1,14 @@
 const HEADER_SCROLL_OFFSET = 1;
 const ANIMATION_DURATION = 0.8;
 const ANIMATION_EASE = 'power2.out';
-const SECTION_DURATION = 1.2;
-const SECTION_DURATION_PER_VIEWPORT = 0.75;
-const SECTION_DURATION_MAX = 2.3;
-const SECTION_EASE = (t) => t * t * (3 - 2 * t);
-const PIN_SCRUB = 0.35;
-const SECTION_SETTLE = 0.08;
-const PIN_LAND_DURATION = 1.6;
-const PIN_LAND_PIN_TO_PIN = 3.2;
-const PRODUCTS_STEP_MIN = 2.8;
-const PRODUCTS_STEP_MAX = 3.6;
+const STEP_DURATION_MIN = 1.6;
+const STEP_DURATION_MAX = 3.8;
+const STEP_DURATION_PER_VH = 1.15;
+const STEP_EASE = 'sine.inOut';
+const PIN_SCRUB = true;
+const SECTION_SETTLE = 0.12;
 const SECTION_SNAP_GAP = 8;
-const WHEEL_UNLOCK_IDLE = 140;
+const WHEEL_UNLOCK_IDLE = 160;
 const TRACKPAD_UNLOCK_IDLE = 220;
 const WHEEL_NOISE_DELTA = 2;
 const SWIPE_THRESHOLD = 40;
@@ -302,7 +298,7 @@ function initProducts(scrollStep) {
                 start: 'top top',
                 end: () => `+=${window.innerHeight * (PRODUCTS_PIN_SCREENS + PIN_EXIT_SCREENS)}`,
                 pin: true,
-                scrub: true,
+                scrub: PIN_SCRUB,
                 anticipatePin: 1,
                 invalidateOnRefresh: true,
                 refreshPriority: 1
@@ -314,26 +310,25 @@ function initProducts(scrollStep) {
             .from($scroll, { y: 20, autoAlpha: 0, duration: 0.9 }, 0.22)
             .from($lines, { autoAlpha: 0, duration: 1.1 }, 0)
             .addLabel('intro')
-            .to({}, { duration: 0.7 })
+            .to({}, { duration: 0.5 })
             .to($scroll, { autoAlpha: 0, duration: 0.4 })
             .to($titleMain, { xPercent: -45, autoAlpha: 0, duration: 1 })
             .to($titleMuted, { xPercent: 45, autoAlpha: 0, duration: 1 }, '<')
             .to($lines, { autoAlpha: 0, duration: 1 }, '<')
-            .to({}, { duration: 0.25 })
             .to(cells, {
                 autoAlpha: 0,
                 scale: 0.72,
                 duration: 0.3,
                 stagger: {
-                    amount: 1.5,
+                    amount: 1.2,
                     grid: [PRODUCTS_GRID_ROWS, PRODUCTS_GRID_COLS],
                     from: 'center',
                     axis: null
                 }
             })
-            .to($spots, { y: 0, autoAlpha: 1, duration: 0.35, stagger: 0.06 }, '-=0.55')
-            .to($bar, { y: 0, autoAlpha: 1, duration: 0.3 }, '-=0.25')
-            .to({}, { duration: 0.9 })
+            .to($spots, { y: 0, autoAlpha: 1, duration: 0.35, stagger: 0.06 }, '-=0.4')
+            .to($bar, { y: 0, autoAlpha: 1, duration: 0.3 }, '-=0.2')
+            .to({}, { duration: 0.6 })
             .addLabel('reveal')
             .to({ value: 0 }, { value: 1, duration: PIN_EXIT_SCREENS })
             .addLabel('exit');
@@ -515,35 +510,23 @@ function initSectionScroll(lenis) {
         wheelArmedAt = performance.now() + (usingTrackpad ? TRACKPAD_UNLOCK_IDLE : WHEEL_UNLOCK_IDLE);
     };
 
-    const getPinAt = (y) => ScrollTrigger.getAll().find((trigger) => (
-        trigger.pin
-        && y >= trigger.start - SECTION_SNAP_GAP
-        && y <= trigger.end + SECTION_SNAP_GAP
-    )) || null;
-
-    const shouldSoftLand = (current, target, direction) => {
-        if (direction <= 0) return false;
-        const fromPin = getPinAt(current);
-        const toPin = getPinAt(target);
-        return Boolean(toPin && fromPin !== toPin);
+    const stepDuration = (from, to) => {
+        const viewports = Math.abs(to - from) / window.innerHeight;
+        return Math.min(
+            STEP_DURATION_MAX,
+            Math.max(STEP_DURATION_MIN, viewports * STEP_DURATION_PER_VH)
+        );
     };
 
-    const finishStep = (target) => {
-        if (Math.abs(lenis.scroll - target) > 1) {
-            lenis.setScroll(target);
-        }
-        ScrollTrigger.update();
-        failSafeTimer = setTimeout(unlock, SECTION_SETTLE * 1000);
-    };
-
-    const animateScrollTo = (target, duration, ease) => {
+    const goTo = (target) => {
+        const duration = stepDuration(lenis.scroll, target);
         const state = { y: lenis.scroll };
         lenis.stop();
         gsap.killTweensOf(state);
         gsap.to(state, {
             y: target,
             duration,
-            ease,
+            ease: STEP_EASE,
             overwrite: true,
             onUpdate: () => {
                 lenis.setScroll(state.y);
@@ -566,26 +549,6 @@ function initSectionScroll(lenis) {
         }, (duration + 0.8) * 1000);
     };
 
-    const scrollToPinLand = (target) => {
-        const fromPin = getPinAt(lenis.scroll);
-        const toPin = getPinAt(target);
-        const pinToPin = Boolean(fromPin && toPin && fromPin !== toPin);
-        animateScrollTo(
-            target,
-            pinToPin ? PIN_LAND_PIN_TO_PIN : PIN_LAND_DURATION,
-            pinToPin ? 'power2.inOut' : 'power2.out'
-        );
-    };
-
-    const scrollProductsStep = (target) => {
-        const viewports = Math.abs(target - lenis.scroll) / window.innerHeight;
-        const duration = Math.min(
-            PRODUCTS_STEP_MAX,
-            Math.max(PRODUCTS_STEP_MIN, viewports * 1.05)
-        );
-        animateScrollTo(target, duration, 'power3.out');
-    };
-
     const scrollStep = (direction) => {
         if (locked) return;
         const points = getPoints();
@@ -601,39 +564,7 @@ function initSectionScroll(lenis) {
 
         locked = true;
         clearTimeout(failSafeTimer);
-
-        if (shouldSoftLand(current, target, direction)) {
-            scrollToPinLand(target);
-            return;
-        }
-
-        const pin = getPinAt(current);
-        if (
-            pin
-            && pin.trigger.classList.contains('products')
-            && getPinAt(target) === pin
-        ) {
-            scrollProductsStep(target);
-            return;
-        }
-
-        const viewports = Math.abs(target - current) / window.innerHeight;
-        const duration = Math.min(
-            SECTION_DURATION_MAX,
-            Math.max(SECTION_DURATION, viewports * SECTION_DURATION_PER_VIEWPORT)
-        );
-
-        lenis.scrollTo(target, {
-            duration,
-            easing: SECTION_EASE,
-            lock: true,
-            force: true,
-            onComplete: () => finishStep(target)
-        });
-        failSafeTimer = setTimeout(() => {
-            if (!locked) return;
-            finishStep(target);
-        }, (duration + 0.5) * 1000);
+        goTo(target);
     };
 
     scrollStep.isMoving = () => locked;

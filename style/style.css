@@ -1291,7 +1291,7 @@ a:hover {
     background-color: var(--bg-muted);
 }
 
-.lab__img {
+.lab__video {
     place-self: center;
     width: 100%;
     min-width: 180vh;
@@ -1880,7 +1880,7 @@ a:hover {
         background-color: var(--bg-muted);
     }
 
-    .lab__img {
+    .lab__video {
         width: 100%;
         min-width: 0;
     }
