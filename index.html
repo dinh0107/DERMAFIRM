@@ -26,6 +26,7 @@
             <video class="banner__video" autoplay muted loop playsinline poster="./images/banner-hero.jpg" aria-hidden="true">
                 <source src="./images/banner.mp4" type="video/mp4">
             </video>
+            <h1 class="banner__title">Chăm sóc hiệu quả cho làn da của bạn</h1>
             <a href="javascript:void(0)" class="banner__scroll d-flex align-items-center justify-content-center" role="button" aria-label="Cuộn xuống">
                 <i class="fal fa-angle-double-down"></i>
             </a>
@@ -458,6 +459,148 @@
 
     <app-footer></app-footer>
 
+    <div class="cart-drawer" id="cartDrawer" aria-hidden="true" data-lenis-prevent>
+    <a href="javascript:void(0)" class="cart-drawer__backdrop" id="cartBackdrop" role="button" aria-label="Đóng giỏ hàng"></a>
+    <div class="cart-drawer__panel d-flex flex-column">
+        <div class="cart-drawer__head d-flex align-items-center justify-content-between">
+            <div class="cart-drawer__title">Giỏ hàng của bạn ( <span class="cart-drawer__count">3</span> )</div>
+            <a href="javascript:void(0)" class="cart-drawer__close d-flex align-items-center justify-content-center" id="cartClose" role="button" aria-label="Đóng giỏ hàng">
+                <i class="fal fa-times"></i>
+            </a>
+        </div>
+        <div class="cart-drawer__toolbar d-flex align-items-center justify-content-between">
+            <label class="cart-check d-flex align-items-center">
+                <input class="cart-check__input" type="checkbox" id="cartSelectAll" checked>
+                <span class="cart-check__box d-flex align-items-center justify-content-center"><i class="fas fa-check"></i></span>
+                <span class="cart-check__label">Chọn tất cả</span>
+            </label>
+            <a href="javascript:void(0)" class="cart-drawer__clear" id="cartClearAll" role="button">Xóa tất cả</a>
+        </div>
+        <div class="cart-drawer__list d-flex flex-column">
+            <div class="cart-item d-flex align-items-center" data-price="2800000">
+                <label class="cart-check">
+                    <input class="cart-check__input cart-item__check" type="checkbox" checked>
+                    <span class="cart-check__box d-flex align-items-center justify-content-center"><i class="fas fa-check"></i></span>
+                </label>
+                <div class="cart-item__card d-flex align-items-center justify-content-between">
+                    <div class="cart-item__main d-flex align-items-center">
+                        <div class="cart-item__media">
+                            <img class="cart-item__img w-100" src="./images/cart-product.png" alt="Mild micellar cleansing water" loading="lazy">
+                        </div>
+                        <div class="cart-item__info d-flex flex-column">
+                            <div class="cart-item__name">Mild micellar cleansing water</div>
+                            <div class="cart-item__meta d-flex align-items-center">
+                                <a href="javascript:void(0)" class="cart-item__volume d-flex align-items-center" role="button">
+                                    <span>Dung tích:</span>
+                                    <span class="cart-item__volume-value">1000ml</span>
+                                    <i class="fal fa-angle-down"></i>
+                                </a>
+                                <span class="cart-item__sep" aria-hidden="true"></span>
+                                <span class="cart-item__price">2.800.000VNĐ</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="cart-item__qty d-flex align-items-center">
+                        <a href="javascript:void(0)" class="cart-item__qty-btn d-flex align-items-center justify-content-center" role="button" data-qty="-1" aria-label="Giảm số lượng">
+                            <i class="fal fa-minus"></i>
+                        </a>
+                        <span class="cart-item__qty-value">01</span>
+                        <a href="javascript:void(0)" class="cart-item__qty-btn cart-item__qty-btn--plus d-flex align-items-center justify-content-center" role="button" data-qty="1" aria-label="Tăng số lượng">
+                            <i class="fal fa-plus"></i>
+                        </a>
+                    </div>
+                    <a href="javascript:void(0)" class="cart-item__remove d-flex align-items-center justify-content-center" role="button" aria-label="Xóa sản phẩm">
+                        <i class="fal fa-trash-alt"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="cart-item d-flex align-items-center" data-price="2800000">
+                <label class="cart-check">
+                    <input class="cart-check__input cart-item__check" type="checkbox" checked>
+                    <span class="cart-check__box d-flex align-items-center justify-content-center"><i class="fas fa-check"></i></span>
+                </label>
+                <div class="cart-item__card d-flex align-items-center justify-content-between">
+                    <div class="cart-item__main d-flex align-items-center">
+                        <div class="cart-item__media">
+                            <img class="cart-item__img w-100" src="./images/cart-product.png" alt="Mild micellar cleansing water" loading="lazy">
+                        </div>
+                        <div class="cart-item__info d-flex flex-column">
+                            <div class="cart-item__name">Mild micellar cleansing water</div>
+                            <div class="cart-item__meta d-flex align-items-center">
+                                <a href="javascript:void(0)" class="cart-item__volume d-flex align-items-center" role="button">
+                                    <span>Dung tích:</span>
+                                    <span class="cart-item__volume-value">1000ml</span>
+                                    <i class="fal fa-angle-down"></i>
+                                </a>
+                                <span class="cart-item__sep" aria-hidden="true"></span>
+                                <span class="cart-item__price">2.800.000VNĐ</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="cart-item__qty d-flex align-items-center">
+                        <a href="javascript:void(0)" class="cart-item__qty-btn d-flex align-items-center justify-content-center" role="button" data-qty="-1" aria-label="Giảm số lượng">
+                            <i class="fal fa-minus"></i>
+                        </a>
+                        <span class="cart-item__qty-value">01</span>
+                        <a href="javascript:void(0)" class="cart-item__qty-btn cart-item__qty-btn--plus d-flex align-items-center justify-content-center" role="button" data-qty="1" aria-label="Tăng số lượng">
+                            <i class="fal fa-plus"></i>
+                        </a>
+                    </div>
+                    <a href="javascript:void(0)" class="cart-item__remove d-flex align-items-center justify-content-center" role="button" aria-label="Xóa sản phẩm">
+                        <i class="fal fa-trash-alt"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="cart-item d-flex align-items-center" data-price="2800000">
+                <label class="cart-check">
+                    <input class="cart-check__input cart-item__check" type="checkbox" checked>
+                    <span class="cart-check__box d-flex align-items-center justify-content-center"><i class="fas fa-check"></i></span>
+                </label>
+                <div class="cart-item__card d-flex align-items-center justify-content-between">
+                    <div class="cart-item__main d-flex align-items-center">
+                        <div class="cart-item__media">
+                            <img class="cart-item__img w-100" src="./images/cart-product.png" alt="Mild micellar cleansing water" loading="lazy">
+                        </div>
+                        <div class="cart-item__info d-flex flex-column">
+                            <div class="cart-item__name">Mild micellar cleansing water</div>
+                            <div class="cart-item__meta d-flex align-items-center">
+                                <a href="javascript:void(0)" class="cart-item__volume d-flex align-items-center" role="button">
+                                    <span>Dung tích:</span>
+                                    <span class="cart-item__volume-value">1000ml</span>
+                                    <i class="fal fa-angle-down"></i>
+                                </a>
+                                <span class="cart-item__sep" aria-hidden="true"></span>
+                                <span class="cart-item__price">2.800.000VNĐ</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="cart-item__qty d-flex align-items-center">
+                        <a href="javascript:void(0)" class="cart-item__qty-btn d-flex align-items-center justify-content-center" role="button" data-qty="-1" aria-label="Giảm số lượng">
+                            <i class="fal fa-minus"></i>
+                        </a>
+                        <span class="cart-item__qty-value">01</span>
+                        <a href="javascript:void(0)" class="cart-item__qty-btn cart-item__qty-btn--plus d-flex align-items-center justify-content-center" role="button" data-qty="1" aria-label="Tăng số lượng">
+                            <i class="fal fa-plus"></i>
+                        </a>
+                    </div>
+                    <a href="javascript:void(0)" class="cart-item__remove d-flex align-items-center justify-content-center" role="button" aria-label="Xóa sản phẩm">
+                        <i class="fal fa-trash-alt"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="cart-drawer__foot d-flex flex-column">
+            <div class="cart-drawer__total d-flex align-items-center justify-content-between">
+                <span class="cart-drawer__total-label">Tổng giá:</span>
+                <span class="cart-drawer__total-value">5.000.000VNĐ</span>
+            </div>
+            <a href="./thanh-toan.html" class="cart-drawer__checkout d-flex align-items-center justify-content-center">
+                Tiến hành đặt hàng ( <span class="cart-drawer__checkout-count">3</span> sản phẩm ) →
+            </a>
+        </div>
+    </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/waypoints/4.0.1/jquery.waypoints.min.js"></script>
@@ -466,8 +609,8 @@
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
-    <script src="./component/components.js?v=footer4"></script>
-    <script src="./js/main.js?v=peptology-r4"></script>
+    <script src="./component/components.js?v=lang1"></script>
+    <script src="./js/main.js?v=lang1"></script>
 </body>
 
 </html>

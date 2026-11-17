@@ -50,7 +50,93 @@ function initHeader(lenis) {
         $lang.toggleClass('header__lang--open');
     });
 
+    $lang.on('click', '.header__lang-item', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        const $item = $(this);
+        $lang.find('.header__lang-item').removeClass('header__lang-item--active');
+        $item.addClass('header__lang-item--active');
+        $lang.find('.header__lang-current').text($item.data('label'));
+        $lang.removeClass('header__lang--open');
+    });
+
     $(document).on('click', () => $lang.removeClass('header__lang--open'));
+}
+
+function initCart(lenis) {
+    const $drawer = $('#cartDrawer');
+    const $badge = $('.header__cart-badge');
+    const $count = $drawer.find('.cart-drawer__count');
+    const $checkoutCount = $drawer.find('.cart-drawer__checkout-count');
+    const $total = $drawer.find('.cart-drawer__total-value');
+    const $selectAll = $('#cartSelectAll');
+    const formatMoney = (value) => `${value.toLocaleString('vi-VN')}VNĐ`;
+    const formatQty = (value) => String(value).padStart(2, '0');
+
+    const syncSummary = () => {
+        const $items = $drawer.find('.cart-item');
+        let selected = 0;
+        let total = 0;
+        $items.each((_, item) => {
+            const $item = $(item);
+            const qty = Number($item.find('.cart-item__qty-value').text()) || 0;
+            const checked = $item.find('.cart-item__check').prop('checked');
+            if (checked) {
+                selected += qty;
+                total += qty * (Number($item.data('price')) || 0);
+            }
+        });
+        $count.text(selected);
+        $checkoutCount.text(selected);
+        $badge.text(selected);
+        $total.text(formatMoney(total));
+        $selectAll.prop('checked', $items.length > 0 && $items.find('.cart-item__check:checked').length === $items.length);
+    };
+
+    const toggleCart = (open) => {
+        $drawer.toggleClass('cart-drawer--open', open).attr('aria-hidden', !open);
+        if (open) {
+            lenis.stop();
+        } else {
+            lenis.start();
+        }
+    };
+
+    $('#cartToggle').on('click', () => toggleCart(true));
+    $('#cartClose, #cartBackdrop').on('click', () => toggleCart(false));
+    $(document).on('keydown', (event) => {
+        if (event.key === 'Escape' && $drawer.hasClass('cart-drawer--open')) toggleCart(false);
+    });
+
+    $selectAll.on('change', function () {
+        $drawer.find('.cart-item__check').prop('checked', this.checked);
+        syncSummary();
+    });
+
+    $drawer.on('change', '.cart-item__check', syncSummary);
+
+    $drawer.on('click', '.cart-item__qty-btn', function (event) {
+        event.preventDefault();
+        const $item = $(this).closest('.cart-item');
+        const $value = $item.find('.cart-item__qty-value');
+        const next = Math.max(1, (Number($value.text()) || 1) + Number($(this).data('qty')));
+        $value.text(formatQty(next));
+        syncSummary();
+    });
+
+    $drawer.on('click', '.cart-item__remove', function (event) {
+        event.preventDefault();
+        $(this).closest('.cart-item').remove();
+        syncSummary();
+    });
+
+    $('#cartClearAll').on('click', (event) => {
+        event.preventDefault();
+        $drawer.find('.cart-item').remove();
+        syncSummary();
+    });
+
+    syncSummary();
 }
 
 function initMegamenu(lenis) {
@@ -91,11 +177,13 @@ function initMegamenu(lenis) {
 
 function initBanner(scrollStep) {
     const $banner = $('.banner');
+    const $title = $banner.find('.banner__title');
     const $scroll = $banner.find('.banner__scroll');
 
     gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
         const tl = gsap.timeline({ paused: true })
-            .from($scroll, { yPercent: -50, autoAlpha: 0, duration: ANIMATION_DURATION, ease: ANIMATION_EASE })
+            .from($title, { y: 24, autoAlpha: 0, duration: ANIMATION_DURATION, ease: ANIMATION_EASE })
+            .from($scroll, { yPercent: -50, autoAlpha: 0, duration: ANIMATION_DURATION, ease: ANIMATION_EASE }, '-=0.4')
             .to($scroll.find('i'), { yPercent: 15, duration: ANIMATION_DURATION, ease: 'sine.inOut', repeat: -1, yoyo: true });
 
         ScrollTrigger.create({
@@ -549,6 +637,7 @@ $(function () {
     gsap.registerPlugin(ScrollTrigger);
     const lenis = initLenis();
     initHeader(lenis);
+    initCart(lenis);
     initMegamenu(lenis);
     initFormula();
     const scrollStep = initSectionScroll(lenis);

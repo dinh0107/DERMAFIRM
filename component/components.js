@@ -25,22 +25,29 @@
                     <i class="fal fa-search"></i>
                 </a>
 
-                <a href="./gio-hang.html" class="header__action-btn d-flex align-items-center justify-content-center" aria-label="Giỏ hàng">
+                <a href="javascript:void(0)" class="header__action-btn d-flex align-items-center justify-content-center" id="cartToggle" role="button" aria-label="Giỏ hàng">
                     <i class="fal fa-shopping-cart"></i>
-                    <span class="header__cart-badge d-flex align-items-center justify-content-center">0</span>
+                    <span class="header__cart-badge d-flex align-items-center justify-content-center">3</span>
                 </a>
 
                 <div class="header__lang d-none d-md-block" id="langSelector">
                     <a href="javascript:void(0)" class="header__action-btn header__action-btn--lang d-flex align-items-center justify-content-center" id="langToggle" role="button" aria-label="Chọn ngôn ngữ">
-                        VIE
+                        <span class="header__lang-current">VIE</span>
                         <i class="fal fa-angle-down header__lang-caret"></i>
                     </a>
-                    <div class="header__lang-dropdown">
-                        <a href="javascript:void(0)" class="header__lang-item header__lang-item--active d-flex align-items-center justify-content-between">
-                            VIE
-                            <i class="fal fa-check"></i>
+                    <div class="header__lang-dropdown d-flex flex-column">
+                        <a href="javascript:void(0)" class="header__lang-item header__lang-item--active d-flex align-items-center justify-content-between" data-lang="vie" data-label="VIE" role="button">
+                            <span>Tiếng Việt</span>
+                            <span class="header__lang-radio" aria-hidden="true"></span>
                         </a>
-                        <a href="javascript:void(0)" class="header__lang-item d-flex align-items-center justify-content-between">ENG</a>
+                        <a href="javascript:void(0)" class="header__lang-item d-flex align-items-center justify-content-between" data-lang="eng" data-label="ENG" role="button">
+                            <span>Tiếng Anh</span>
+                            <span class="header__lang-radio" aria-hidden="true"></span>
+                        </a>
+                        <a href="javascript:void(0)" class="header__lang-item d-flex align-items-center justify-content-between" data-lang="kor" data-label="KOR" role="button">
+                            <span>Tiếng Hàn</span>
+                            <span class="header__lang-radio" aria-hidden="true"></span>
+                        </a>
                     </div>
                 </div>
 
