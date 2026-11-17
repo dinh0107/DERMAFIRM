@@ -7,6 +7,9 @@ const SECTION_DURATION_MAX = 2.3;
 const SECTION_EASE = (t) => t * t * (3 - 2 * t);
 const PIN_SCRUB = 0.35;
 const SECTION_SETTLE = 0.38;
+const PIN_LAND_MIN = 5.5;
+const PIN_LAND_PER_VIEWPORT = 3.2;
+const PIN_LAND_MAX = 9;
 const SECTION_SNAP_GAP = 8;
 const WHEEL_UNLOCK_IDLE = 100;
 const TRACKPAD_UNLOCK_IDLE = 180;
@@ -214,7 +217,6 @@ function initFormula() {
                 pin: true,
                 scrub: PIN_SCRUB,
                 anticipatePin: 1,
-                fastScrollEnd: true,
                 invalidateOnRefresh: true,
                 refreshPriority: 1
             }
@@ -515,10 +517,60 @@ function initSectionScroll(lenis) {
         wheelArmedAt = performance.now() + (usingTrackpad ? TRACKPAD_UNLOCK_IDLE : WHEEL_UNLOCK_IDLE);
     };
 
+    const getPinAt = (y) => ScrollTrigger.getAll().find((trigger) => (
+        trigger.pin
+        && y >= trigger.start - SECTION_SNAP_GAP
+        && y <= trigger.end + SECTION_SNAP_GAP
+    )) || null;
+
+    const shouldSoftLand = (current, target, direction) => {
+        if (direction <= 0) return false;
+        const fromPin = getPinAt(current);
+        const toPin = getPinAt(target);
+        return Boolean(toPin && fromPin !== toPin);
+    };
+
     const finishStep = (target) => {
-        lenis.scrollTo(target, { immediate: true, force: true });
+        if (Math.abs(lenis.scroll - target) > 1) {
+            lenis.setScroll(target);
+        }
         ScrollTrigger.update();
         failSafeTimer = setTimeout(unlock, SECTION_SETTLE * 1000);
+    };
+
+    const scrollToPinLand = (target) => {
+        const viewports = Math.abs(target - lenis.scroll) / window.innerHeight;
+        const duration = Math.min(
+            PIN_LAND_MAX,
+            Math.max(PIN_LAND_MIN, viewports * PIN_LAND_PER_VIEWPORT)
+        );
+        const state = { y: lenis.scroll };
+        lenis.stop();
+        gsap.killTweensOf(state);
+        gsap.to(state, {
+            y: target,
+            duration,
+            ease: 'power2.out',
+            overwrite: true,
+            onUpdate: () => {
+                lenis.setScroll(state.y);
+                ScrollTrigger.update();
+            },
+            onComplete: () => {
+                lenis.setScroll(target);
+                ScrollTrigger.update();
+                lenis.start();
+                failSafeTimer = setTimeout(unlock, SECTION_SETTLE * 1000);
+            }
+        });
+        failSafeTimer = setTimeout(() => {
+            if (!locked) return;
+            gsap.killTweensOf(state);
+            lenis.setScroll(target);
+            ScrollTrigger.update();
+            lenis.start();
+            unlock();
+        }, (duration + 0.8) * 1000);
     };
 
     const scrollStep = (direction) => {
@@ -534,15 +586,21 @@ function initSectionScroll(lenis) {
             : [...points].reverse().find((point) => point < from - SECTION_SNAP_GAP);
         if (target === undefined) return;
 
+        locked = true;
+        wheelAcc = 0;
+        clearTimeout(failSafeTimer);
+
+        if (shouldSoftLand(current, target, direction)) {
+            scrollToPinLand(target);
+            return;
+        }
+
         const viewports = Math.abs(target - current) / window.innerHeight;
         const duration = Math.min(
             SECTION_DURATION_MAX,
             Math.max(SECTION_DURATION, viewports * SECTION_DURATION_PER_VIEWPORT)
         );
 
-        locked = true;
-        wheelAcc = 0;
-        clearTimeout(failSafeTimer);
         lenis.scrollTo(target, {
             duration,
             easing: SECTION_EASE,
