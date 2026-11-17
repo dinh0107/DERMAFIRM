@@ -8,7 +8,9 @@ const SECTION_EASE = (t) => t * t * (3 - 2 * t);
 const PIN_SCRUB = 0.35;
 const SECTION_SETTLE = 0.08;
 const PIN_LAND_DURATION = 1.6;
-const PIN_LAND_PIN_TO_PIN = 2.8;
+const PIN_LAND_PIN_TO_PIN = 3.2;
+const PRODUCTS_STEP_MIN = 2.8;
+const PRODUCTS_STEP_MAX = 3.6;
 const SECTION_SNAP_GAP = 8;
 const WHEEL_UNLOCK_IDLE = 140;
 const TRACKPAD_UNLOCK_IDLE = 220;
@@ -300,7 +302,7 @@ function initProducts(scrollStep) {
                 start: 'top top',
                 end: () => `+=${window.innerHeight * (PRODUCTS_PIN_SCREENS + PIN_EXIT_SCREENS)}`,
                 pin: true,
-                scrub: PIN_SCRUB,
+                scrub: true,
                 anticipatePin: 1,
                 invalidateOnRefresh: true,
                 refreshPriority: 1
@@ -329,9 +331,10 @@ function initProducts(scrollStep) {
                     axis: null
                 }
             })
-            .addLabel('reveal')
             .to($spots, { y: 0, autoAlpha: 1, duration: 0.35, stagger: 0.06 }, '-=0.55')
             .to($bar, { y: 0, autoAlpha: 1, duration: 0.3 }, '-=0.25')
+            .to({}, { duration: 0.9 })
+            .addLabel('reveal')
             .to({ value: 0 }, { value: 1, duration: PIN_EXIT_SCREENS })
             .addLabel('exit');
 
@@ -533,20 +536,14 @@ function initSectionScroll(lenis) {
         failSafeTimer = setTimeout(unlock, SECTION_SETTLE * 1000);
     };
 
-    const scrollToPinLand = (target) => {
-        const current = lenis.scroll;
-        const fromPin = getPinAt(current);
-        const toPin = getPinAt(target);
-        const duration = (fromPin && toPin && fromPin !== toPin)
-            ? PIN_LAND_PIN_TO_PIN
-            : PIN_LAND_DURATION;
-        const state = { y: current };
+    const animateScrollTo = (target, duration, ease) => {
+        const state = { y: lenis.scroll };
         lenis.stop();
         gsap.killTweensOf(state);
         gsap.to(state, {
             y: target,
             duration,
-            ease: 'power2.out',
+            ease,
             overwrite: true,
             onUpdate: () => {
                 lenis.setScroll(state.y);
@@ -569,6 +566,26 @@ function initSectionScroll(lenis) {
         }, (duration + 0.8) * 1000);
     };
 
+    const scrollToPinLand = (target) => {
+        const fromPin = getPinAt(lenis.scroll);
+        const toPin = getPinAt(target);
+        const pinToPin = Boolean(fromPin && toPin && fromPin !== toPin);
+        animateScrollTo(
+            target,
+            pinToPin ? PIN_LAND_PIN_TO_PIN : PIN_LAND_DURATION,
+            pinToPin ? 'power2.inOut' : 'power2.out'
+        );
+    };
+
+    const scrollProductsStep = (target) => {
+        const viewports = Math.abs(target - lenis.scroll) / window.innerHeight;
+        const duration = Math.min(
+            PRODUCTS_STEP_MAX,
+            Math.max(PRODUCTS_STEP_MIN, viewports * 1.05)
+        );
+        animateScrollTo(target, duration, 'power3.out');
+    };
+
     const scrollStep = (direction) => {
         if (locked) return;
         const points = getPoints();
@@ -587,6 +604,16 @@ function initSectionScroll(lenis) {
 
         if (shouldSoftLand(current, target, direction)) {
             scrollToPinLand(target);
+            return;
+        }
+
+        const pin = getPinAt(current);
+        if (
+            pin
+            && pin.trigger.classList.contains('products')
+            && getPinAt(target) === pin
+        ) {
+            scrollProductsStep(target);
             return;
         }
 
@@ -699,3 +726,4 @@ $(function () {
     $('main img, main video').on('load', refreshScroll);
     ScrollTrigger.refresh();
 });
+    
