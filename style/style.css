@@ -507,6 +507,7 @@ a:hover {
 }
 
 .cart-item__media {
+    padding: 1rem;
     width: 6.528rem;
     max-width: 30%;
     background-color: var(--bg-muted);

@@ -7,9 +7,8 @@ const SECTION_DURATION_MAX = 2.3;
 const SECTION_EASE = (t) => t * t * (3 - 2 * t);
 const PIN_SCRUB = 0.35;
 const SECTION_SETTLE = 0.38;
-const PIN_LAND_MIN = 5.5;
-const PIN_LAND_PER_VIEWPORT = 3.2;
-const PIN_LAND_MAX = 9;
+const PIN_LAND_DURATION = 1.6;
+const PIN_LAND_PIN_TO_PIN = 2.8;
 const SECTION_SNAP_GAP = 8;
 const WHEEL_UNLOCK_IDLE = 100;
 const TRACKPAD_UNLOCK_IDLE = 180;
@@ -539,12 +538,13 @@ function initSectionScroll(lenis) {
     };
 
     const scrollToPinLand = (target) => {
-        const viewports = Math.abs(target - lenis.scroll) / window.innerHeight;
-        const duration = Math.min(
-            PIN_LAND_MAX,
-            Math.max(PIN_LAND_MIN, viewports * PIN_LAND_PER_VIEWPORT)
-        );
-        const state = { y: lenis.scroll };
+        const current = lenis.scroll;
+        const fromPin = getPinAt(current);
+        const toPin = getPinAt(target);
+        const duration = (fromPin && toPin && fromPin !== toPin)
+            ? PIN_LAND_PIN_TO_PIN
+            : PIN_LAND_DURATION;
+        const state = { y: current };
         lenis.stop();
         gsap.killTweensOf(state);
         gsap.to(state, {

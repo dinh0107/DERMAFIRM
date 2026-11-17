@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="WebServers">
+    <option name="servers">
+      <webServer id="ba495701-9bcc-4673-95d7-ca4d21773e47" name="ftp" url="http://103.159.51.193">
+        <fileTransfer rootFolder="/domains/dermafirm.3sgroup.vn/public_html" host="103.159.51.193" port="21">
+          <advancedOptions>
+            <advancedOptions dataProtectionLevel="Private" passiveMode="true" shareSSLContext="true" />
+          </advancedOptions>
+        </fileTransfer>
+      </webServer>
+    </option>
+  </component>
+</project>
