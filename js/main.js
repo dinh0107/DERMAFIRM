@@ -6,15 +6,13 @@ const SECTION_DURATION_PER_VIEWPORT = 0.75;
 const SECTION_DURATION_MAX = 2.3;
 const SECTION_EASE = (t) => t * t * (3 - 2 * t);
 const PIN_SCRUB = 0.35;
-const SECTION_SETTLE = 0.38;
+const SECTION_SETTLE = 0.08;
 const PIN_LAND_DURATION = 1.6;
 const PIN_LAND_PIN_TO_PIN = 2.8;
 const SECTION_SNAP_GAP = 8;
-const WHEEL_UNLOCK_IDLE = 100;
-const TRACKPAD_UNLOCK_IDLE = 180;
-const WHEEL_GESTURE_END = 220;
-const TRACKPAD_STEP_DELTA = 28;
-const MOUSE_WHEEL_DELTA = 50;
+const WHEEL_UNLOCK_IDLE = 140;
+const TRACKPAD_UNLOCK_IDLE = 220;
+const WHEEL_NOISE_DELTA = 2;
 const SWIPE_THRESHOLD = 40;
 const DESKTOP_QUERY = '(min-width: 992px)';
 const SCROLL_KEYS = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 };
@@ -487,8 +485,6 @@ function getSectionStart(section) {
 function initSectionScroll(lenis) {
     let locked = false;
     let wheelArmedAt = 0;
-    let wheelAcc = 0;
-    let wheelIdleTimer = 0;
     let usingTrackpad = false;
     let touchStartY = 0;
     let failSafeTimer = 0;
@@ -587,7 +583,6 @@ function initSectionScroll(lenis) {
         if (target === undefined) return;
 
         locked = true;
-        wheelAcc = 0;
         clearTimeout(failSafeTimer);
 
         if (shouldSoftLand(current, target, direction)) {
@@ -622,28 +617,11 @@ function initSectionScroll(lenis) {
             return;
         }
         event.preventDefault();
-        if (!event.deltaY) return;
+        if (!event.deltaY || Math.abs(event.deltaY) < WHEEL_NOISE_DELTA) return;
 
         const now = performance.now();
-        const absDelta = Math.abs(event.deltaY);
-        const isTrackpad = event.deltaMode === 0 && absDelta < MOUSE_WHEEL_DELTA;
-        usingTrackpad = isTrackpad;
-
-        clearTimeout(wheelIdleTimer);
-        wheelIdleTimer = setTimeout(() => {
-            wheelAcc = 0;
-        }, WHEEL_GESTURE_END);
-
+        usingTrackpad = event.deltaMode === 0 && Math.abs(event.deltaY) < 50;
         if (now < wheelArmedAt) return;
-
-        if (isTrackpad) {
-            wheelAcc += event.deltaY;
-            if (Math.abs(wheelAcc) < TRACKPAD_STEP_DELTA) return;
-            const direction = Math.sign(wheelAcc);
-            wheelAcc = 0;
-            scrollStep(direction);
-            return;
-        }
 
         scrollStep(Math.sign(event.deltaY));
     };
