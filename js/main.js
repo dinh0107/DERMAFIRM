@@ -348,7 +348,7 @@ function initProducts(scrollStep) {
                 end: () => `+=${window.innerHeight * (PRODUCTS_PIN_SCREENS + PIN_EXIT_SCREENS)}`,
                 pin: true,
                 scrub: true,
-                anticipatePin: 1,
+                anticipatePin: 0,
                 invalidateOnRefresh: true,
                 refreshPriority: 1
             }
@@ -374,8 +374,9 @@ function initProducts(scrollStep) {
                     axis: null
                 }
             }, '<')
-            .to($spots, { y: 0, autoAlpha: 1, duration: 0.35, stagger: 0.05 }, '<0.2')
-            .to($bar, { y: 0, autoAlpha: 1, duration: 0.35 }, '<')
+            .to($spots, { y: 0, autoAlpha: 1, duration: 0.7, ease: 'power2.out', stagger: 0.05 }, '<0.15')
+            .to($bar, { y: 0, autoAlpha: 1, duration: 0.8, ease: 'power2.out' }, '<0.08')
+            .to({}, { duration: 0.7 })
             .addLabel('reveal')
             .to({ value: 0 }, { value: 1, duration: PIN_EXIT_SCREENS })
             .addLabel('exit');
@@ -565,15 +566,29 @@ function initSectionScroll(lenis) {
         );
     };
 
-    const goTo = (target) => {
-        const duration = stepDuration(lenis.scroll, target);
+    const isProductsPoint = (target) => {
+        const pin = ScrollTrigger.getAll().find((trigger) => (
+            trigger.pin && trigger.trigger && trigger.trigger.classList.contains('products')
+        ));
+        return Boolean(
+            pin
+            && target >= pin.start - SECTION_SNAP_GAP
+            && target <= pin.end + SECTION_SNAP_GAP
+        );
+    };
+
+    const goTo = (target, direction) => {
+        const soften = direction < 0 && isProductsPoint(target);
+        const duration = soften
+            ? Math.min(STEP_DURATION_MAX, Math.max(3.6, stepDuration(lenis.scroll, target)))
+            : stepDuration(lenis.scroll, target);
         const state = { y: lenis.scroll };
         lenis.stop();
         gsap.killTweensOf(state);
         gsap.to(state, {
             y: target,
             duration,
-            ease: STEP_EASE,
+            ease: soften ? 'sine.inOut' : STEP_EASE,
             overwrite: true,
             onUpdate: () => {
                 lenis.setScroll(state.y);
@@ -611,7 +626,7 @@ function initSectionScroll(lenis) {
 
         locked = true;
         clearTimeout(failSafeTimer);
-        goTo(target);
+        goTo(target, direction);
     };
 
     scrollStep.isMoving = () => locked;
