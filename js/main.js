@@ -23,11 +23,12 @@ const PRODUCTS_GRID_ROWS = 10;
 
 const remToPx = (rem) => rem * parseFloat(getComputedStyle(document.documentElement).fontSize);
 
+if (history.scrollRestoration) history.scrollRestoration = 'manual';
+
 function initLenis() {
     const lenis = new Lenis();
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add((time) => lenis.raf(time * 1000));
-    // A long frame pauses the step. lagSmoothing(0) skips ahead and reads as a hitch.
     gsap.ticker.lagSmoothing(500, 33);
     return lenis;
 }
@@ -643,6 +644,16 @@ function initSectionScroll(lenis) {
 
     scrollStep.isMoving = () => locked;
 
+    scrollStep.settle = () => {
+        if (locked || !window.matchMedia(DESKTOP_QUERY).matches) return;
+        const points = getPoints();
+        if (!points.length) return;
+        const current = window.scrollY;
+        const target = nearestPoint(current, points);
+        if (Math.abs(target - current) <= SECTION_SNAP_GAP) return;
+        lenis.scrollTo(target, { immediate: true, force: true });
+    };
+
     const onWheel = (event) => {
         if (locked) {
             event.preventDefault();
@@ -727,8 +738,13 @@ $(function () {
             ScrollTrigger.refresh();
         }, 200);
     };
-    $(window).on('load', refreshScroll);
+    $(window).on('load', () => {
+        if (scrollStep.isMoving()) return;
+        ScrollTrigger.refresh();
+        scrollStep.settle();
+    });
     $('main img, main video').on('load', refreshScroll);
     ScrollTrigger.refresh();
+    scrollStep.settle();
 });
     
