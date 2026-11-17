@@ -198,19 +198,24 @@ function initBanner(scrollStep) {
 
 function initFormula() {
     const $formula = $('.formula');
+    const $list = $formula.find('.formula__list');
     const $items = $formula.find('.formula__item');
 
     gsap.matchMedia().add(DESKTOP_QUERY, () => {
-        gsap.set($items.slice(1), { yPercent: 100, autoAlpha: 0 });
+        const travel = () => $list[0].offsetHeight || 0;
+
+        gsap.set($items, { force3D: true });
+        gsap.set($items.eq(0), { y: 0, opacity: 1 });
+        gsap.set($items.slice(1), { y: travel, opacity: 0 });
 
         const tl = gsap.timeline({
-            defaults: { ease: 'none', duration: 1 },
+            defaults: { ease: 'none', duration: 1, force3D: true },
             scrollTrigger: {
                 trigger: $formula[0],
                 start: 'top top',
                 end: () => `+=${window.innerHeight * ($items.length + PIN_EXIT_SCREENS)}`,
                 pin: true,
-                scrub: PIN_SCRUB,
+                scrub: 0.6,
                 anticipatePin: 1,
                 invalidateOnRefresh: true,
                 refreshPriority: 1
@@ -223,16 +228,15 @@ function initFormula() {
                 x: () => remToPx(FORMULA_BOTTLE_SHIFT.x),
                 y: () => remToPx(FORMULA_BOTTLE_SHIFT.y)
             }, '<')
-            .fromTo($formula.find('.formula__list'), { y: () => remToPx(FORMULA_LIST_OFFSET), autoAlpha: 0 }, { y: 0, autoAlpha: 1 }, '<');
+            .fromTo($list, { y: () => remToPx(FORMULA_LIST_OFFSET), opacity: 0 }, { y: 0, opacity: 1 }, '<');
 
         tl.addLabel('item-0');
         $items.slice(0, -1).each((index) => {
-            tl.to($items.eq(index), { yPercent: -100, autoAlpha: 0, duration: 1 })
-                .to($items.eq(index + 1), { yPercent: 0, autoAlpha: 1, duration: 1 }, '<')
+            tl.to($items.eq(index), { y: () => -travel(), opacity: 0, duration: 1 })
+                .to($items.eq(index + 1), { y: 0, opacity: 1, duration: 1 }, '<')
                 .addLabel(`item-${index + 1}`);
         });
-        tl.to({ value: 0 }, { value: 1, duration: PIN_EXIT_SCREENS })
-            .addLabel('exit');
+        tl.to({}, { duration: PIN_EXIT_SCREENS }).addLabel('exit');
 
         $formula.data('scrollPoints', () => (
             ['intro', ...$items.toArray().map((_, index) => `item-${index}`)]
