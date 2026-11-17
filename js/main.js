@@ -4,7 +4,7 @@ const ANIMATION_EASE = 'power2.out';
 const STEP_DURATION_MIN = 1.6;
 const STEP_DURATION_MAX = 6;
 const STEP_DURATION_PER_VH = 1.6;
-const STEP_EASE = 'sine.inOut';
+const STEP_EASE = 'sine.out';
 const SECTION_SETTLE = 0.12;
 const SECTION_SNAP_GAP = 8;
 const WHEEL_UNLOCK_IDLE = 160;
@@ -27,7 +27,8 @@ function initLenis() {
     const lenis = new Lenis();
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add((time) => lenis.raf(time * 1000));
-    gsap.ticker.lagSmoothing(0);
+    // A long frame pauses the step. lagSmoothing(0) skips ahead and reads as a hitch.
+    gsap.ticker.lagSmoothing(500, 33);
     return lenis;
 }
 
@@ -206,11 +207,11 @@ function initFormula() {
             y: gsap.quickSetter(node, 'y', 'px'),
             opacity: gsap.quickSetter(node, 'opacity')
         }));
-        const travel = () => $list[0].offsetHeight || 0;
+        let dist = 0;
+        let measuredIndex = -1;
         let tl;
 
         const placeItems = (time) => {
-            const dist = travel();
             const last = nodes.length - 1;
             let index = 0;
             let progress = 1;
@@ -226,6 +227,11 @@ function initFormula() {
                 index = i;
                 progress = (time - start) / (end - start);
                 break;
+            }
+
+            if (measuredIndex !== index) {
+                dist = $list[0].offsetHeight || 0;
+                measuredIndex = index;
             }
 
             setters.forEach((set, item) => {
@@ -593,13 +599,14 @@ function initSectionScroll(lenis) {
         gsap.to(state, {
             y: destination,
             duration,
-            ease: leavingProducts ? 'power1.inOut' : (soften ? 'sine.inOut' : STEP_EASE),
+            ease: soften ? 'sine.inOut' : STEP_EASE,
             overwrite: true,
             onUpdate: () => {
                 lenis.setScroll(state.y);
                 ScrollTrigger.update();
             },
             onComplete: () => {
+                clearTimeout(failSafeTimer);
                 lenis.setScroll(destination);
                 ScrollTrigger.update();
                 lenis.start();
