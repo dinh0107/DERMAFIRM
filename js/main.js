@@ -46,6 +46,7 @@ function initHeader(lenis) {
 
     $('#langToggle').on('click', (event) => {
         event.stopPropagation();
+        $('#searchDrawer').removeClass('search-drawer--open').attr('aria-hidden', true);
         $lang.toggleClass('header__lang--open');
     });
 
@@ -60,6 +61,41 @@ function initHeader(lenis) {
     });
 
     $(document).on('click', () => $lang.removeClass('header__lang--open'));
+}
+
+function initSearch() {
+    const $drawer = $('#searchDrawer');
+    const $input = $drawer.find('.search-drawer__input');
+
+    const close = () => {
+        $drawer.removeClass('search-drawer--open').attr('aria-hidden', true);
+    };
+
+    $('#searchToggle').on('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        $('#langSelector').removeClass('header__lang--open');
+        const open = !$drawer.hasClass('search-drawer--open');
+        $drawer.toggleClass('search-drawer--open', open).attr('aria-hidden', !open);
+        if (open) $input.trigger('focus');
+    });
+
+    $('#searchClose').on('click', (event) => {
+        event.preventDefault();
+        close();
+    });
+
+    $drawer.on('click', (event) => event.stopPropagation());
+
+    $drawer.on('click', '.search-drawer__popular-tag', function (event) {
+        event.preventDefault();
+        $input.val($(this).text()).trigger('focus');
+    });
+
+    $(document).on('click', close);
+    $(document).on('keydown', (event) => {
+        if (event.key === 'Escape') close();
+    });
 }
 
 function initCart(lenis) {
@@ -145,10 +181,23 @@ function initMegamenu(lenis) {
     const $imgLinks = $menu.find('[data-img]');
     const defaultSrc = $preview.attr('src');
 
+    let previewToken = 0;
+
     const setPreview = (src) => {
-        if ($preview.attr('src') === src) return;
-        $preview.attr('src', src);
-        gsap.fromTo($preview, { autoAlpha: 0 }, { autoAlpha: 1, duration: ANIMATION_DURATION, ease: ANIMATION_EASE });
+        if ($preview.attr('src') === src && Number(gsap.getProperty($preview[0], 'opacity')) > 0.95) return;
+        const token = ++previewToken;
+        gsap.killTweensOf($preview);
+        gsap.to($preview, {
+            autoAlpha: 0,
+            duration: 0.2,
+            ease: 'power1.out',
+            overwrite: true,
+            onComplete: () => {
+                if (token !== previewToken) return;
+                $preview.attr('src', src);
+                gsap.to($preview, { autoAlpha: 1, duration: 0.4, ease: 'power2.out', overwrite: true });
+            }
+        });
     };
 
     const toggleMenu = (open) => {
@@ -716,6 +765,7 @@ $(function () {
     gsap.registerPlugin(ScrollTrigger);
     const lenis = initLenis();
     initHeader(lenis);
+    initSearch();
     initCart(lenis);
     initMegamenu(lenis);
     initFormula();

@@ -30,20 +30,16 @@
 
                 <div class="header__lang d-none d-md-block" id="langSelector">
                     <a href="javascript:void(0)" class="header__action-btn header__action-btn--lang d-flex align-items-center justify-content-center" id="langToggle" role="button" aria-label="Chọn ngôn ngữ">
-                        <span class="header__lang-current">VIE</span>
+                        <span class="header__lang-current">VN</span>
                         <i class="fal fa-angle-down header__lang-caret"></i>
                     </a>
                     <div class="header__lang-dropdown d-flex flex-column">
-                        <a href="javascript:void(0)" class="header__lang-item header__lang-item--active d-flex align-items-center justify-content-between" data-lang="vie" data-label="VIE" role="button">
+                        <a href="javascript:void(0)" class="header__lang-item header__lang-item--active d-flex align-items-center justify-content-between" data-lang="vie" data-label="VN" role="button">
                             <span>Tiếng Việt</span>
                             <span class="header__lang-radio" aria-hidden="true"></span>
                         </a>
                         <a href="javascript:void(0)" class="header__lang-item d-flex align-items-center justify-content-between" data-lang="eng" data-label="ENG" role="button">
                             <span>Tiếng Anh</span>
-                            <span class="header__lang-radio" aria-hidden="true"></span>
-                        </a>
-                        <a href="javascript:void(0)" class="header__lang-item d-flex align-items-center justify-content-between" data-lang="kor" data-label="KOR" role="button">
-                            <span>Tiếng Hàn</span>
                             <span class="header__lang-radio" aria-hidden="true"></span>
                         </a>
                     </div>
@@ -53,32 +49,32 @@
             </div>
         </div>
     </div>
-</header>
 
-<div class="search-drawer" id="searchDrawer" aria-hidden="true">
-    <div class="search-drawer__body">
-        <div class="search-drawer__top">
-            <span class="search-drawer__title">Tìm kiếm sản phẩm</span>
-            <a href="javascript:void(0)" class="search-drawer__close" id="searchClose" role="button" aria-label="Đóng tìm kiếm">
-                <i class="fal fa-times"></i>
-            </a>
-        </div>
-        <form class="search-drawer__form" action="./tim-kiem.html" method="GET">
-            <input type="text" name="q" class="search-drawer__input" placeholder="Nhập từ khóa tìm kiếm..." autocomplete="off">
-            <button type="submit" class="search-drawer__submit" aria-label="Tìm kiếm">
-                <i class="fal fa-search"></i>
-            </button>
-        </form>
-        <div class="search-drawer__popular">
-            <span class="search-drawer__popular-label">Gợi ý tìm kiếm:</span>
-            <a href="javascript:void(0)" class="search-drawer__popular-tag">Exosome Cera-HA</a>
-            <a href="javascript:void(0)" class="search-drawer__popular-tag">Nano Liposome</a>
-            <a href="javascript:void(0)" class="search-drawer__popular-tag">Melavita-C</a>
-            <a href="javascript:void(0)" class="search-drawer__popular-tag">Azulene</a>
-            <a href="javascript:void(0)" class="search-drawer__popular-tag">Peptide</a>
+    <div class="search-drawer" id="searchDrawer" aria-hidden="true">
+        <div class="container">
+            <div class="search-drawer__top d-flex align-items-center justify-content-between">
+                <span class="search-drawer__title">Tìm kiếm sản phẩm</span>
+                <a href="javascript:void(0)" class="search-drawer__close d-flex align-items-center justify-content-center" id="searchClose" role="button" aria-label="Đóng tìm kiếm">
+                    <i class="fal fa-times"></i>
+                </a>
+            </div>
+            <form class="search-drawer__form d-flex" action="./tim-kiem.html" method="GET">
+                <input type="text" name="q" class="search-drawer__input" placeholder="Nhập từ khóa tìm kiếm..." autocomplete="off">
+                <button type="submit" class="search-drawer__submit d-flex align-items-center justify-content-center" aria-label="Tìm kiếm">
+                    <i class="fal fa-search"></i>
+                </button>
+            </form>
+            <div class="search-drawer__popular d-flex flex-wrap align-items-center">
+                <span class="search-drawer__popular-label">Gợi ý tìm kiếm:</span>
+                <a href="javascript:void(0)" class="search-drawer__popular-tag">Exosome Cera-HA</a>
+                <a href="javascript:void(0)" class="search-drawer__popular-tag">Nano Liposome</a>
+                <a href="javascript:void(0)" class="search-drawer__popular-tag">Melavita-C</a>
+                <a href="javascript:void(0)" class="search-drawer__popular-tag">Azulene</a>
+                <a href="javascript:void(0)" class="search-drawer__popular-tag">Peptide</a>
+            </div>
         </div>
     </div>
-</div>
+</header>
 
 <div class="megamenu d-flex" id="megamenu" aria-hidden="true" data-lenis-prevent>
     <div class="megamenu__aside d-none d-lg-flex flex-column">
@@ -89,7 +85,7 @@
         <div class="megamenu__contact d-flex flex-column">
             <div class="megamenu__contact-item d-flex flex-column">
                 <span class="megamenu__contact-label">Hotline</span>
-                <a href="tel:0123456789" class="megamenu__contact-value">0123 456 789</a>
+                <a href="tel:0911.966.116" class="megamenu__contact-value">0911.966.116</a>
             </div>
             <div class="megamenu__contact-item d-flex flex-column">
                 <span class="megamenu__contact-label">Email</span>
@@ -97,7 +93,7 @@
             </div>
             <div class="megamenu__contact-item d-flex flex-column">
                 <span class="megamenu__contact-label">Địa chỉ</span>
-                <span class="megamenu__contact-value">Số A, đường B, Thành phố Hà Nội</span>
+                <span class="megamenu__contact-value">Tòa C, Nhà khách La Thành, 226 Vạn Phúc, Ngọc Hà, Hà Nội </span>
             </div>
         </div>
     </div>
