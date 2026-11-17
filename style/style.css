@@ -897,6 +897,8 @@ a:hover {
 .formula {
     align-items: start;
     justify-items: center;
+    padding-left: max(0px, calc((100% - 100rem) / 2));
+    padding-right: max(0px, calc((100% - 100rem) / 2));
     color: var(--navy-dark);
 }
 
@@ -1001,7 +1003,7 @@ a:hover {
 
 .products__lines {
     z-index: 3;
-    width: 85.063rem;
+    width: 85.063vw;
     pointer-events: none;
 }
 
@@ -1123,17 +1125,17 @@ a:hover {
 }
 
 .line__fade--peptology {
-    --fade-h: 19.889rem;
+    --fade-h: 19.889vw;
     --fade-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.00) 0%, #FFF 75.33%);
 }
 
 .line__fade--r4 {
-    --fade-h: 13.889rem;
+    --fade-h: 13.889vw;
     --fade-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.00) 0%, #FFF 75.33%);  
 }
 
 .line__fade--cica {
-    --fade-h: 14.306rem;
+    --fade-h: 14.306vw;
     --fade-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.00) 0%, #FFF 75.33%);
 }
 
@@ -1147,8 +1149,8 @@ a:hover {
     position: absolute;
     top: var(--y);
     left: var(--x);
-    width: 2.639rem;
-    height: 2.639rem;
+    width: 2.639vw;
+    height: 2.639vw;
     border-radius: 50%;
     pointer-events: auto;
     background: radial-gradient(
@@ -1429,7 +1431,7 @@ a:hover {
 .news__lines {
     align-self: stretch;
     justify-self: center;
-    width: 85.063rem;
+    width: 85.063vw;
     pointer-events: none;
 }
 
@@ -1724,6 +1726,12 @@ a:hover {
     line-height: 1.2;
     letter-spacing: -0.015rem;
     color: var(--text-soft);
+}
+
+@media (min-width: 1440px) {
+    html {
+        font-size: 14.4px;
+    }
 }
 
 @media (max-width: 991.98px) {
