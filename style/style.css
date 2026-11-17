@@ -54,31 +54,21 @@
     --primary-color: #1e47d1;
     --primary-hover: #1636a8;
     --navy-dark: #0f2747;
-    --navy-deep: #0a1b32;
     --badge-orange: #ff6a3d;
     --text-white: #ffffff;
     --text-dark: #1a1a1a;
-    --text-muted: rgba(255, 255, 255, 0.75);
-    --text-muted-dark: rgba(26, 26, 26, 0.65);
-    --text-dim-white: rgba(255, 255, 255, 0.45);
     --text-gray: #6b7077;
     --text-gray-muted: rgba(107, 112, 119, 0.6);
-    --text-title-gray: #a3a7ab;
     --watermark-gray: #f7f8fa;
     --bg-muted: #ebeef2;
     --navy-panel: #0d3366;
     --text-soft: rgba(4, 21, 44, 0.6);
     --text-white-60: rgba(255, 255, 255, 0.6);
     --tech-desc-color: rgba(4, 21, 44, 0.8);
-    --grid-line-color: rgba(15, 39, 71, 0.05);
     --border-light: rgba(255, 255, 255, 0.6);
-    --border-subtle: rgba(255, 255, 255, 0.2);
-    --border-divider: rgba(255, 255, 255, 0.4);
     --border-dark: rgba(26, 26, 26, 0.2);
-    --border-dark-divider: rgba(26, 26, 26, 0.15);
     --border-dark-faint: rgba(26, 26, 26, 0.08);
     --bg-white: #ffffff;
-    --bg-glass: rgba(255, 255, 255, 0.05);
     --bg-white-soft: rgba(255, 255, 255, 0.2);
     --bg-overlay: rgba(0, 0, 0, 0.55);
     --shade-dark: rgba(0, 0, 0, 0.5);
@@ -98,11 +88,7 @@
     --font-main: 'SVN-Product Sans', 'Product Sans', sans-serif;
     --font-display: 'Libre Caslon Condensed', 'SVN-Product Sans', serif;
     --fw-regular: 400;
-    --fw-medium: 500;
-    --fw-semibold: 600;
     --fw-bold: 700;
-    --fw-extrabold: 800;
-    --fw-black: 900;
 }
 
 * {
