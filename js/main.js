@@ -16,6 +16,7 @@ const SCROLL_KEYS = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1
 const FORMULA_TITLE_SHIFT = -16.944;
 const FORMULA_BOTTLE_SHIFT = { x: -26.75, y: -3.264 };
 const FORMULA_LIST_OFFSET = 19.028;
+const FORMULA_ITEM_GAP = 8;
 const PRODUCTS_PIN_SCREENS = 2;
 const PIN_EXIT_SCREENS = 0.25;
 const PRODUCTS_GRID_COLS = 16;
@@ -259,8 +260,11 @@ function initFormula() {
             opacity: gsap.quickSetter(node, 'opacity')
         }));
         let dist = 0;
-        let measuredIndex = -1;
         let tl;
+
+        const measure = () => {
+            dist = ($list[0].offsetHeight || 0) + remToPx(FORMULA_ITEM_GAP);
+        };
 
         const placeItems = (time) => {
             const last = nodes.length - 1;
@@ -278,11 +282,6 @@ function initFormula() {
                 index = i;
                 progress = (time - start) / (end - start);
                 break;
-            }
-
-            if (measuredIndex !== index) {
-                dist = $list[0].offsetHeight || 0;
-                measuredIndex = index;
             }
 
             setters.forEach((set, item) => {
@@ -318,6 +317,7 @@ function initFormula() {
                 anticipatePin: 1,
                 invalidateOnRefresh: true,
                 refreshPriority: 1,
+                onRefresh: measure,
                 onUpdate: (self) => placeItems(self.progress * tl.duration())
             }
         });
@@ -335,6 +335,7 @@ function initFormula() {
             tl.to({}, { duration: 1 }).addLabel(`item-${index + 1}`);
         });
         tl.to({}, { duration: PIN_EXIT_SCREENS }).addLabel('exit');
+        measure();
         placeItems(0);
 
         $formula.data('scrollPoints', () => (
@@ -451,6 +452,15 @@ function initProducts(scrollStep) {
 }
 
 function initLine() {
+    $('.line').each((_, section) => {
+        $(section).data('scrollPoints', () => {
+            const start = getSectionStart(section);
+            const extra = Math.round(section.offsetHeight - window.innerHeight);
+            if (extra <= SECTION_SNAP_GAP) return [start];
+            return [start, start + extra];
+        });
+    });
+
     gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
         $('.line').each((_, section) => {
             const $section = $(section);

@@ -1043,9 +1043,10 @@ a:hover {
 
 .formula__list {
     display: grid;
-    justify-self: start;
+    justify-self: end;
     width: 49.45rem;
-    margin: 8.75rem 0 0 47.5rem;
+    margin-top: 8.75rem;
+    margin-right: calc((100rem - 93.75rem) / 2 + 15px);
     overflow: hidden;
 }
 
@@ -1076,6 +1077,10 @@ a:hover {
 .formula__body {
     width: 43.2rem;
     gap: 1.111rem;
+}
+
+.formula__body img {
+    width: min(100%, calc((100vh - 23rem) * 1.566));
 }
 
 .formula__name {
@@ -1175,7 +1180,22 @@ a:hover {
 }
 
 .line {
+    height: auto;
+    min-height: 100vh;
+    max-height: none;
+    overflow: hidden;
     background-color: var(--bg-white);
+}
+
+.line .line__stage,
+.line .line__media {
+    min-width: 0;
+}
+
+.line .line__stage {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
 }
 
 .line__stage {
@@ -1197,6 +1217,7 @@ a:hover {
 }
 
 .line__media {
+    --line-ratio: 1.796;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
@@ -1205,12 +1226,11 @@ a:hover {
 
 .line__stage--bottom .line__media,
 .line__stage--bottom > .line__img {
-    place-self: end stretch;
+    place-self: end center;
 }
 
 .line__stage--bottom .line__media--fill {
-    place-self: end center;
-    width: max(100%, calc(100vh * 1681 / 936));
+    width: max(100%, calc(100vh * var(--line-ratio)));
 }
 
 .line__media--fill .line__img {
@@ -1218,7 +1238,7 @@ a:hover {
 }
 
 .line__stage--center .line__media {
-    place-self: center stretch;
+    place-self: center;
 }
 
 .line__img,
@@ -1932,6 +1952,11 @@ a:hover {
         background-color: var(--bg-white);
     }
 
+    .line,
+    .line .line__stage {
+        min-height: 0;
+    }
+
     .line {
         display: block;
         padding: 3rem 0 2rem;
@@ -1941,6 +1966,8 @@ a:hover {
         display: block;
     }
 
+    .formula__body img,
+    .line__media,
     .line__media--fill {
         width: 100%;
     }
