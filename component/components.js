@@ -1,183 +1,27 @@
 (function () {
-    const headerTemplate = `
-<header class="header" id="mainHeader">
-    <div class="container">
-        <div class="d-flex justify-content-between">
-            <div class="header__left d-flex">
-                <a href="javascript:void(0)" class="header__menu-trigger d-flex align-items-center" id="menuToggle" role="button" aria-label="Mở Menu">
-                    <span class="header__menu-icon d-flex flex-column">
-                        <span class="header__menu-bar"></span>
-                        <span class="header__menu-bar header__menu-bar--long"></span>
-                        <span class="header__menu-bar"></span>
-                    </span>
-                    <span class="header__menu-text">MENU</span>
-                </a>
-                <div class="header__divider"></div>
-            </div>
+    const headerHTML = "<header class=\"header\" id=\"mainHeader\">\n    <div class=\"container\">\n        <div class=\"d-flex justify-content-between\">\n            <div class=\"header__left d-flex\">\n                <a href=\"javascript:void(0)\" class=\"header__menu-trigger d-flex align-items-center\" id=\"menuToggle\" role=\"button\" aria-label=\"Mở Menu\">\n                    <span class=\"header__menu-icon d-flex flex-column\">\n                        <span class=\"header__menu-bar\"></span>\n                        <span class=\"header__menu-bar header__menu-bar--long\"></span>\n                        <span class=\"header__menu-bar\"></span>\n                    </span>\n                    <span class=\"header__menu-text\">MENU</span>\n                </a>\n                <div class=\"header__divider\"></div>\n            </div>\n\n            <a href=\"./index.html\" class=\"header__logo\" aria-label=\"DERMAFIRM Trang chủ\">\n                <img src=\"./images/logo-white.png\" alt=\"DERMAFIRM Logo\" class=\"header__logo-img header__logo-img--white\" loading=\"lazy\">\n                <img src=\"./images/logo-dark.png\" alt=\"DERMAFIRM Logo\" class=\"header__logo-img header__logo-img--dark\" loading=\"lazy\">\n            </a>\n\n            <div class=\"header__right d-flex align-items-center justify-content-end\">\n                <a href=\"javascript:void(0)\" class=\"header__action-btn d-flex align-items-center justify-content-center\" id=\"searchToggle\" role=\"button\" aria-label=\"Tìm kiếm\">\n                    <i class=\"fal fa-search\"></i>\n                </a>\n\n                <a href=\"javascript:void(0)\" class=\"header__action-btn d-flex align-items-center justify-content-center\" id=\"cartToggle\" role=\"button\" aria-label=\"Giỏ hàng\">\n                    <i class=\"fal fa-shopping-cart\"></i>\n                    <span class=\"header__cart-badge d-flex align-items-center justify-content-center\">3</span>\n                </a>\n\n                <div class=\"header__lang d-none d-md-block\" id=\"langSelector\">\n                    <a href=\"javascript:void(0)\" class=\"header__action-btn header__action-btn--lang d-flex align-items-center justify-content-center\" id=\"langToggle\" role=\"button\" aria-label=\"Chọn ngôn ngữ\">\n                        <span class=\"header__lang-current\">VN</span>\n                        <i class=\"fal fa-angle-down header__lang-caret\"></i>\n                    </a>\n                    <div class=\"header__lang-dropdown d-flex flex-column\">\n                        <a href=\"javascript:void(0)\" class=\"header__lang-item header__lang-item--active d-flex align-items-center justify-content-between\" data-lang=\"vie\" data-label=\"VN\" role=\"button\">\n                            <span>Tiếng Việt</span>\n                            <span class=\"header__lang-radio\" aria-hidden=\"true\"></span>\n                        </a>\n                        <a href=\"javascript:void(0)\" class=\"header__lang-item d-flex align-items-center justify-content-between\" data-lang=\"eng\" data-label=\"ENG\" role=\"button\">\n                            <span>Tiếng Anh</span>\n                            <span class=\"header__lang-radio\" aria-hidden=\"true\"></span>\n                        </a>\n                    </div>\n                </div>\n\n                <span class=\"header__login-btn d-none d-md-flex align-items-center justify-content-center\">Đăng nhập</span>\n            </div>\n        </div>\n    </div>\n\n    <div class=\"search-drawer\" id=\"searchDrawer\" aria-hidden=\"true\">\n        <div class=\"container\">\n            <div class=\"search-drawer__top d-flex align-items-center justify-content-between\">\n                <span class=\"search-drawer__title\">Tìm kiếm sản phẩm</span>\n                <a href=\"javascript:void(0)\" class=\"search-drawer__close d-flex align-items-center justify-content-center\" id=\"searchClose\" role=\"button\" aria-label=\"Đóng tìm kiếm\">\n                    <i class=\"fal fa-times\"></i>\n                </a>\n            </div>\n            <form class=\"search-drawer__form d-flex\" method=\"GET\">\n                <input type=\"text\" name=\"q\" class=\"search-drawer__input\" placeholder=\"Nhập từ khóa tìm kiếm...\" autocomplete=\"off\">\n                <button type=\"submit\" class=\"search-drawer__submit d-flex align-items-center justify-content-center\" aria-label=\"Tìm kiếm\">\n                    <i class=\"fal fa-search\"></i>\n                </button>\n            </form>\n            <div class=\"search-drawer__popular d-flex flex-wrap align-items-center\">\n                <span class=\"search-drawer__popular-label\">Gợi ý tìm kiếm:</span>\n                <a href=\"javascript:void(0)\" class=\"search-drawer__popular-tag\">Exosome Cera-HA</a>\n                <a href=\"javascript:void(0)\" class=\"search-drawer__popular-tag\">Nano Liposome</a>\n                <a href=\"javascript:void(0)\" class=\"search-drawer__popular-tag\">Melavita-C</a>\n                <a href=\"javascript:void(0)\" class=\"search-drawer__popular-tag\">Azulene</a>\n                <a href=\"javascript:void(0)\" class=\"search-drawer__popular-tag\">Peptide</a>\n            </div>\n        </div>\n    </div>\n</header>\n\n<div class=\"megamenu d-flex\" id=\"megamenu\" aria-hidden=\"true\" data-lenis-prevent>\n    <div class=\"megamenu__aside d-none d-lg-flex flex-column\">\n        <a href=\"./index.html\" class=\"megamenu__logo\" aria-label=\"DERMAFIRM Trang chủ\">\n            <img src=\"./images/logo-white.png\" alt=\"DERMAFIRM Logo\" class=\"d-block w-100\" loading=\"lazy\">\n        </a>\n        <img src=\"./images/menu-default.png\" alt=\"DERMAFIRM\" class=\"megamenu__preview\" id=\"menuPreview\" loading=\"lazy\">\n        <div class=\"megamenu__contact d-flex flex-column\">\n            <div class=\"megamenu__contact-item d-flex flex-column\">\n                <span class=\"megamenu__contact-label\">Hotline</span>\n                <a href=\"tel:0911.966.116\" class=\"megamenu__contact-value\">0911.966.116</a>\n            </div>\n            <div class=\"megamenu__contact-item d-flex flex-column\">\n                <span class=\"megamenu__contact-label\">Email</span>\n                <a href=\"mailto:info.dermafirm@gmail.com\" class=\"megamenu__contact-value\">info.dermafirm@gmail.com</a>\n            </div>\n            <div class=\"megamenu__contact-item d-flex flex-column\">\n                <span class=\"megamenu__contact-label\">Địa chỉ</span>\n                <span class=\"megamenu__contact-value\">Tòa C, Nhà khách La Thành, 226 Vạn Phúc, Ngọc Hà, Hà Nội </span>\n            </div>\n        </div>\n    </div>\n\n    <div class=\"megamenu__main d-flex flex-column\">\n        <div class=\"megamenu__top d-flex align-items-center justify-content-between\">\n            <span class=\"megamenu__heading\">Navigation</span>\n            <a href=\"javascript:void(0)\" class=\"megamenu__close d-flex align-items-center justify-content-center\" id=\"menuClose\" role=\"button\" aria-label=\"Đóng menu\">\n                <i class=\"fal fa-times\"></i>\n            </a>\n        </div>\n\n        <div class=\"megamenu__list\">\n            <div class=\"megamenu__item\">\n                <span class=\"megamenu__link\" data-img=\"./images/menu-about.png\">Giới thiệu về chúng tôi</span>\n                <div class=\"megamenu__sub d-none d-lg-flex flex-column\">\n                    <span class=\"megamenu__sub-link\">Bài viết giới thiệu</span>\n                    <span class=\"megamenu__sub-link\">Hệ thống đối tác</span>\n                    <span class=\"megamenu__sub-link\">Báo chí nói về chúng tôi</span>\n                </div>\n            </div>\n            <div class=\"megamenu__item\">\n                <span class=\"megamenu__link\" data-img=\"./images/menu-tech.png\">Công nghệ đột phá</span>\n                <div class=\"megamenu__sub d-none d-lg-flex flex-column\">\n                    <span class=\"megamenu__sub-link\" data-img=\"./images/menu-tech-exosome.png\">Công nghệ Exosome thực vật</span>\n                    <span class=\"megamenu__sub-link\">Công nghệ Nano Liposome</span>\n                    <span class=\"megamenu__sub-link\">Công nghệ Microbiome</span>\n                    <span class=\"megamenu__sub-link\">Công nghệ Peptide tinh khiết</span>\n                    <span class=\"megamenu__sub-link\">Các công nghệ khác</span>\n                </div>\n            </div>\n            <div class=\"megamenu__item\">\n                <span class=\"megamenu__link\" data-img=\"./images/menu-pro.png\">Sản phẩm Chuyên nghiệp</span>\n                <div class=\"megamenu__sub d-none d-lg-flex flex-column\">\n                    <span class=\"megamenu__sub-link\">Exosome Cera-HA</span>\n                    <span class=\"megamenu__sub-link\">Exosome Purifying AC</span>\n                    <span class=\"megamenu__sub-link\">Exosome Melavita-C</span>\n                    <span class=\"megamenu__sub-link\">Ceramide</span>\n                    <span class=\"megamenu__sub-link\">Azulene</span>\n                    <span class=\"megamenu__sub-link\">RMA</span>\n                    <span class=\"megamenu__sub-link\">Các sản phẩm khác</span>\n                </div>\n            </div>\n            <div class=\"megamenu__item\">\n                <span class=\"megamenu__link\" data-img=\"./images/menu-homecare.png\">Sản phẩm Homecare</span>\n                <div class=\"megamenu__sub d-none d-lg-flex flex-column\">\n                    <span class=\"megamenu__sub-link\" data-img=\"./images/menu-homecare-cleansing.png\">Làm sạch</span>\n                    <span class=\"megamenu__sub-link\">Làm dịu và cân bằng</span>\n                    <span class=\"megamenu__sub-link\">Dưỡng chuyên biệt</span>\n                    <span class=\"megamenu__sub-link\">Bảo vệ</span>\n                    <span class=\"megamenu__sub-link\">Bổ sung phục hồi</span>\n                </div>\n            </div>\n            <div class=\"megamenu__item\">\n                <span class=\"megamenu__link\" data-img=\"./images/menu-experts.png\">Đội ngũ chuyên gia</span>\n                <div class=\"megamenu__sub d-none d-lg-flex flex-column\">\n                    <span class=\"megamenu__sub-link\" data-img=\"./images/menu-expert-a.png\">Chuyên gia A</span>\n                    <span class=\"megamenu__sub-link\">Chuyên gia B</span>\n                    <span class=\"megamenu__sub-link\">Chuyên gia C</span>\n                </div>\n            </div>\n            <div class=\"megamenu__item\">\n                <span class=\"megamenu__link\" data-img=\"./images/menu-default.png\">Chính sách</span>\n                <div class=\"megamenu__sub d-none d-lg-flex flex-column\">\n                    <span class=\"megamenu__sub-link\">Chính sách bảo mật</span>\n                    <span class=\"megamenu__sub-link\">Chính sách vận chuyển</span>\n                    <span class=\"megamenu__sub-link\">Chính sách đổi trả</span>\n                </div>\n            </div>\n        </div>\n\n        <div class=\"megamenu__bottom d-flex flex-column\">\n            <span class=\"megamenu__bottom-link\">Tin tức</span>\n            <span class=\"megamenu__bottom-link\">Liên hệ</span>\n        </div>\n    </div>\n</div>\n";
+    const footerHTML = "<footer class=\"footer\">\n    <img class=\"footer__banner-img w-100\" src=\"./images/footer-banner.jpg\" alt=\"Chăm sóc làn da cùng DERMAFIRM\" loading=\"lazy\">\n    <div class=\"footer__bottom\">\n        <div class=\"container\">\n            <div class=\"footer__stage\">\n                <div class=\"footer__mark\" aria-hidden=\"true\">DERM<span class=\"footer__mark-a\">A</span>FIRM</div>\n                <div class=\"footer__body\">\n                    <div class=\"footer__main d-flex justify-content-between align-items-start\">\n                        <div class=\"footer__menus d-flex\">\n                            <div class=\"footer__col d-flex flex-column\">\n                                <div class=\"footer__col-title\">DERMAFIRM</div>\n                                <div class=\"footer__links d-flex flex-column\">\n                                    <span class=\"footer__link\">Giới thiệu về chúng tôi</span>\n                                    <span class=\"footer__link\">Công nghệ đột phá</span>\n                                    <span class=\"footer__link\">Đội ngũ chuyên gia</span>\n                                </div>\n                            </div>\n                            <div class=\"footer__col d-flex flex-column\">\n                                <div class=\"footer__col-title\">SẢN PHẨM</div>\n                                <div class=\"footer__links d-flex flex-column\">\n                                    <span class=\"footer__link\">Sản phẩm Chuyên nghiệp</span>\n                                    <span class=\"footer__link\">Sản phẩm Homecare</span>\n                                </div>\n                            </div>\n                            <div class=\"footer__col d-flex flex-column\">\n                                <div class=\"footer__col-title\">CHÍNH SÁCH</div>\n                                <div class=\"footer__links d-flex flex-column\">\n                                    <span class=\"footer__link\">Chính sách bảo mật</span>\n                                    <span class=\"footer__link\">Điều khoản sử dụng</span>\n                                    <span class=\"footer__link\">Chính sách quyền riêng tư</span>\n                                </div>\n                            </div>\n                            <div class=\"footer__col d-flex flex-column\">\n                                <div class=\"footer__col-title\">KẾT NỐI</div>\n                                <div class=\"footer__links d-flex flex-column\">\n                                    <a href=\"https://facebook.com\" class=\"footer__link\" target=\"_blank\" rel=\"noopener noreferrer\">Facebook</a>\n                                    <a href=\"https://instagram.com\" class=\"footer__link\" target=\"_blank\" rel=\"noopener noreferrer\">Instagram</a>\n                                    <a href=\"https://tiktok.com\" class=\"footer__link\" target=\"_blank\" rel=\"noopener noreferrer\">Tiktok</a>\n                                </div>\n                            </div>\n                        </div>\n                        <form class=\"footer__form d-flex flex-column\" method=\"post\">\n                            <div class=\"footer__form-intro d-flex flex-column\">\n                                <div class=\"footer__form-title\">Chăm sóc làn da của bạn mỗi ngày</div>\n                                <div class=\"footer__form-desc\">Hãy để lại thông tin, đội ngũ tư vấn của chúng tôi sẽ liên hệ trong thời gian sớm nhất, giải đáp mọi thắc mắc và đồng hành cùng bạn.</div>\n                            </div>\n                            <div class=\"footer__form-fields d-flex flex-column\">\n                                <div class=\"footer__form-row d-flex\">\n                                    <label class=\"footer__field\">\n                                        <input class=\"footer__input\" type=\"text\" name=\"name\" placeholder=\"Họ và tên *\" required autocomplete=\"name\" aria-label=\"Họ và tên\">\n                                    </label>\n                                    <label class=\"footer__field\">\n                                        <input class=\"footer__input\" type=\"tel\" name=\"phone\" placeholder=\"Số điện thoại *\" required autocomplete=\"tel\" aria-label=\"Số điện thoại\">\n                                    </label>\n                                </div>\n                                <label class=\"footer__field footer__field--message\">\n                                    <textarea class=\"footer__input footer__input--message\" name=\"message\" rows=\"3\" placeholder=\"Lời nhắn của bạn cho chúng tôi\" aria-label=\"Lời nhắn\"></textarea>\n                                </label>\n                            </div>\n                            <button type=\"submit\" class=\"footer__submit\">Gửi thông tin</button>\n                        </form>\n                    </div>\n                    <div class=\"footer__copy\">Copyright 2026 by DERMAFIRM. All rights reserved.</div>\n                </div>\n            </div>\n        </div>\n    </div>\n</footer>\n<div class=\"cart-drawer\" id=\"cartDrawer\" aria-hidden=\"true\" data-lenis-prevent>\n    <a href=\"javascript:void(0)\" class=\"cart-drawer__backdrop\" id=\"cartBackdrop\" role=\"button\" aria-label=\"Đóng giỏ hàng\"></a>\n    <div class=\"cart-drawer__panel d-flex flex-column\">\n        <div class=\"cart-drawer__head d-flex align-items-center justify-content-between\">\n            <div class=\"cart-drawer__title\">Giỏ hàng của bạn ( <span class=\"cart-drawer__count\">3</span> )</div>\n            <a href=\"javascript:void(0)\" class=\"cart-drawer__close d-flex align-items-center justify-content-center\" id=\"cartClose\" role=\"button\" aria-label=\"Đóng giỏ hàng\">\n                <i class=\"fal fa-times\"></i>\n            </a>\n        </div>\n        <div class=\"cart-drawer__toolbar d-flex align-items-center justify-content-between\">\n            <label class=\"cart-check d-flex align-items-center\">\n                <input class=\"cart-check__input\" type=\"checkbox\" id=\"cartSelectAll\" checked>\n                <span class=\"cart-check__box d-flex align-items-center justify-content-center\"><i class=\"fas fa-check\"></i></span>\n                <span class=\"cart-check__label\">Chọn tất cả</span>\n            </label>\n            <a href=\"javascript:void(0)\" class=\"cart-drawer__clear\" id=\"cartClearAll\" role=\"button\">Xóa tất cả</a>\n        </div>\n        <div class=\"cart-drawer__list d-flex flex-column\">\n            <div class=\"cart-item d-flex align-items-center\" data-price=\"2800000\">\n                <label class=\"cart-check\">\n                    <input class=\"cart-check__input cart-item__check\" type=\"checkbox\" checked>\n                    <span class=\"cart-check__box d-flex align-items-center justify-content-center\"><i class=\"fas fa-check\"></i></span>\n                </label>\n                <div class=\"cart-item__card d-flex align-items-center justify-content-between\">\n                    <div class=\"cart-item__main d-flex align-items-center\">\n                        <div class=\"cart-item__media\">\n                            <img class=\"cart-item__img w-100\" src=\"./images/cart-product.png\" alt=\"Mild micellar cleansing water\" loading=\"lazy\">\n                        </div>\n                        <div class=\"cart-item__info d-flex flex-column\">\n                            <div class=\"cart-item__name\">Mild micellar cleansing water</div>\n                            <div class=\"cart-item__meta d-flex align-items-center\">\n                                <a href=\"javascript:void(0)\" class=\"cart-item__volume d-flex align-items-center\" role=\"button\">\n                                    <span>Dung tích:</span>\n                                    <span class=\"cart-item__volume-value\">1000ml</span>\n                                    <i class=\"fal fa-angle-down\"></i>\n                                </a>\n                                <span class=\"cart-item__sep\" aria-hidden=\"true\"></span>\n                                <span class=\"cart-item__price\">2.800.000VNĐ</span>\n                            </div>\n                        </div>\n                    </div>\n                    <div class=\"cart-item__qty d-flex align-items-center\">\n                        <a href=\"javascript:void(0)\" class=\"cart-item__qty-btn d-flex align-items-center justify-content-center\" role=\"button\" data-qty=\"-1\" aria-label=\"Giảm số lượng\">\n                            <i class=\"fal fa-minus\"></i>\n                        </a>\n                        <span class=\"cart-item__qty-value\">01</span>\n                        <a href=\"javascript:void(0)\" class=\"cart-item__qty-btn cart-item__qty-btn--plus d-flex align-items-center justify-content-center\" role=\"button\" data-qty=\"1\" aria-label=\"Tăng số lượng\">\n                            <i class=\"fal fa-plus\"></i>\n                        </a>\n                    </div>\n                    <a href=\"javascript:void(0)\" class=\"cart-item__remove d-flex align-items-center justify-content-center\" role=\"button\" aria-label=\"Xóa sản phẩm\">\n                        <i class=\"fal fa-trash-alt\"></i>\n                    </a>\n                </div>\n            </div>\n            <div class=\"cart-item d-flex align-items-center\" data-price=\"2800000\">\n                <label class=\"cart-check\">\n                    <input class=\"cart-check__input cart-item__check\" type=\"checkbox\" checked>\n                    <span class=\"cart-check__box d-flex align-items-center justify-content-center\"><i class=\"fas fa-check\"></i></span>\n                </label>\n                <div class=\"cart-item__card d-flex align-items-center justify-content-between\">\n                    <div class=\"cart-item__main d-flex align-items-center\">\n                        <div class=\"cart-item__media\">\n                            <img class=\"cart-item__img w-100\" src=\"./images/cart-product.png\" alt=\"Mild micellar cleansing water\" loading=\"lazy\">\n                        </div>\n                        <div class=\"cart-item__info d-flex flex-column\">\n                            <div class=\"cart-item__name\">Mild micellar cleansing water</div>\n                            <div class=\"cart-item__meta d-flex align-items-center\">\n                                <a href=\"javascript:void(0)\" class=\"cart-item__volume d-flex align-items-center\" role=\"button\">\n                                    <span>Dung tích:</span>\n                                    <span class=\"cart-item__volume-value\">1000ml</span>\n                                    <i class=\"fal fa-angle-down\"></i>\n                                </a>\n                                <span class=\"cart-item__sep\" aria-hidden=\"true\"></span>\n                                <span class=\"cart-item__price\">2.800.000VNĐ</span>\n                            </div>\n                        </div>\n                    </div>\n                    <div class=\"cart-item__qty d-flex align-items-center\">\n                        <a href=\"javascript:void(0)\" class=\"cart-item__qty-btn d-flex align-items-center justify-content-center\" role=\"button\" data-qty=\"-1\" aria-label=\"Giảm số lượng\">\n                            <i class=\"fal fa-minus\"></i>\n                        </a>\n                        <span class=\"cart-item__qty-value\">01</span>\n                        <a href=\"javascript:void(0)\" class=\"cart-item__qty-btn cart-item__qty-btn--plus d-flex align-items-center justify-content-center\" role=\"button\" data-qty=\"1\" aria-label=\"Tăng số lượng\">\n                            <i class=\"fal fa-plus\"></i>\n                        </a>\n                    </div>\n                    <a href=\"javascript:void(0)\" class=\"cart-item__remove d-flex align-items-center justify-content-center\" role=\"button\" aria-label=\"Xóa sản phẩm\">\n                        <i class=\"fal fa-trash-alt\"></i>\n                    </a>\n                </div>\n            </div>\n            <div class=\"cart-item d-flex align-items-center\" data-price=\"2800000\">\n                <label class=\"cart-check\">\n                    <input class=\"cart-check__input cart-item__check\" type=\"checkbox\" checked>\n                    <span class=\"cart-check__box d-flex align-items-center justify-content-center\"><i class=\"fas fa-check\"></i></span>\n                </label>\n                <div class=\"cart-item__card d-flex align-items-center justify-content-between\">\n                    <div class=\"cart-item__main d-flex align-items-center\">\n                        <div class=\"cart-item__media\">\n                            <img class=\"cart-item__img w-100\" src=\"./images/cart-product.png\" alt=\"Mild micellar cleansing water\" loading=\"lazy\">\n                        </div>\n                        <div class=\"cart-item__info d-flex flex-column\">\n                            <div class=\"cart-item__name\">Mild micellar cleansing water</div>\n                            <div class=\"cart-item__meta d-flex align-items-center\">\n                                <a href=\"javascript:void(0)\" class=\"cart-item__volume d-flex align-items-center\" role=\"button\">\n                                    <span>Dung tích:</span>\n                                    <span class=\"cart-item__volume-value\">1000ml</span>\n                                    <i class=\"fal fa-angle-down\"></i>\n                                </a>\n                                <span class=\"cart-item__sep\" aria-hidden=\"true\"></span>\n                                <span class=\"cart-item__price\">2.800.000VNĐ</span>\n                            </div>\n                        </div>\n                    </div>\n                    <div class=\"cart-item__qty d-flex align-items-center\">\n                        <a href=\"javascript:void(0)\" class=\"cart-item__qty-btn d-flex align-items-center justify-content-center\" role=\"button\" data-qty=\"-1\" aria-label=\"Giảm số lượng\">\n                            <i class=\"fal fa-minus\"></i>\n                        </a>\n                        <span class=\"cart-item__qty-value\">01</span>\n                        <a href=\"javascript:void(0)\" class=\"cart-item__qty-btn cart-item__qty-btn--plus d-flex align-items-center justify-content-center\" role=\"button\" data-qty=\"1\" aria-label=\"Tăng số lượng\">\n                            <i class=\"fal fa-plus\"></i>\n                        </a>\n                    </div>\n                    <a href=\"javascript:void(0)\" class=\"cart-item__remove d-flex align-items-center justify-content-center\" role=\"button\" aria-label=\"Xóa sản phẩm\">\n                        <i class=\"fal fa-trash-alt\"></i>\n                    </a>\n                </div>\n            </div>\n        </div>\n        <div class=\"cart-drawer__foot d-flex flex-column\">\n            <div class=\"cart-drawer__total d-flex align-items-center justify-content-between\">\n                <span class=\"cart-drawer__total-label\">Tổng giá:</span>\n                <span class=\"cart-drawer__total-value\">5.000.000VNĐ</span>\n            </div>\n            <span class=\"cart-drawer__checkout d-flex align-items-center justify-content-center\">\n                Tiến hành đặt hàng ( <span class=\"cart-drawer__checkout-count mr-1\">3</span> sản phẩm ) →\n            </span>\n        </div>\n    </div>\n</div>\n";
 
-            <a href="./index.html" class="header__logo" aria-label="DERMAFIRM Trang chủ">
-                <img src="./images/logo-white.png" alt="DERMAFIRM Logo" class="header__logo-img header__logo-img--white" loading="lazy">
-                <img src="./images/logo-dark.png" alt="DERMAFIRM Logo" class="header__logo-img header__logo-img--dark" loading="lazy">
-            </a>
-
-            <div class="header__right d-flex align-items-center justify-content-end">
-                <a href="javascript:void(0)" class="header__action-btn d-flex align-items-center justify-content-center" id="searchToggle" role="button" aria-label="Tìm kiếm">
-                    <i class="fal fa-search"></i>
-                </a>
-
-                <a href="javascript:void(0)" class="header__action-btn d-flex align-items-center justify-content-center" id="cartToggle" role="button" aria-label="Giỏ hàng">
-                    <i class="fal fa-shopping-cart"></i>
-                    <span class="header__cart-badge d-flex align-items-center justify-content-center">3</span>
-                </a>
-
-                <div class="header__lang d-none d-md-block" id="langSelector">
-                    <a href="javascript:void(0)" class="header__action-btn header__action-btn--lang d-flex align-items-center justify-content-center" id="langToggle" role="button" aria-label="Chọn ngôn ngữ">
-                        <span class="header__lang-current">VN</span>
-                        <i class="fal fa-angle-down header__lang-caret"></i>
-                    </a>
-                    <div class="header__lang-dropdown d-flex flex-column">
-                        <a href="javascript:void(0)" class="header__lang-item header__lang-item--active d-flex align-items-center justify-content-between" data-lang="vie" data-label="VN" role="button">
-                            <span>Tiếng Việt</span>
-                            <span class="header__lang-radio" aria-hidden="true"></span>
-                        </a>
-                        <a href="javascript:void(0)" class="header__lang-item d-flex align-items-center justify-content-between" data-lang="eng" data-label="ENG" role="button">
-                            <span>Tiếng Anh</span>
-                            <span class="header__lang-radio" aria-hidden="true"></span>
-                        </a>
-                    </div>
-                </div>
-
-                <span class="header__login-btn d-none d-md-flex align-items-center justify-content-center">Đăng nhập</span>
-            </div>
-        </div>
-    </div>
-
-    <div class="search-drawer" id="searchDrawer" aria-hidden="true">
-        <div class="container">
-            <div class="search-drawer__top d-flex align-items-center justify-content-between">
-                <span class="search-drawer__title">Tìm kiếm sản phẩm</span>
-                <a href="javascript:void(0)" class="search-drawer__close d-flex align-items-center justify-content-center" id="searchClose" role="button" aria-label="Đóng tìm kiếm">
-                    <i class="fal fa-times"></i>
-                </a>
-            </div>
-            <form class="search-drawer__form d-flex" method="GET">
-                <input type="text" name="q" class="search-drawer__input" placeholder="Nhập từ khóa tìm kiếm..." autocomplete="off">
-                <button type="submit" class="search-drawer__submit d-flex align-items-center justify-content-center" aria-label="Tìm kiếm">
-                    <i class="fal fa-search"></i>
-                </button>
-            </form>
-            <div class="search-drawer__popular d-flex flex-wrap align-items-center">
-                <span class="search-drawer__popular-label">Gợi ý tìm kiếm:</span>
-                <a href="javascript:void(0)" class="search-drawer__popular-tag">Exosome Cera-HA</a>
-                <a href="javascript:void(0)" class="search-drawer__popular-tag">Nano Liposome</a>
-                <a href="javascript:void(0)" class="search-drawer__popular-tag">Melavita-C</a>
-                <a href="javascript:void(0)" class="search-drawer__popular-tag">Azulene</a>
-                <a href="javascript:void(0)" class="search-drawer__popular-tag">Peptide</a>
-            </div>
-        </div>
-    </div>
-</header>
-
-<div class="megamenu d-flex" id="megamenu" aria-hidden="true" data-lenis-prevent>
-    <div class="megamenu__aside d-none d-lg-flex flex-column">
-        <a href="./index.html" class="megamenu__logo" aria-label="DERMAFIRM Trang chủ">
-            <img src="./images/logo-white.png" alt="DERMAFIRM Logo" class="d-block w-100" loading="lazy">
-        </a>
-        <img src="./images/menu-default.png" alt="DERMAFIRM" class="megamenu__preview" id="menuPreview" loading="lazy">
-        <div class="megamenu__contact d-flex flex-column">
-            <div class="megamenu__contact-item d-flex flex-column">
-                <span class="megamenu__contact-label">Hotline</span>
-                <a href="tel:0911.966.116" class="megamenu__contact-value">0911.966.116</a>
-            </div>
-            <div class="megamenu__contact-item d-flex flex-column">
-                <span class="megamenu__contact-label">Email</span>
-                <a href="mailto:info.dermafirm@gmail.com" class="megamenu__contact-value">info.dermafirm@gmail.com</a>
-            </div>
-            <div class="megamenu__contact-item d-flex flex-column">
-                <span class="megamenu__contact-label">Địa chỉ</span>
-                <span class="megamenu__contact-value">Tòa C, Nhà khách La Thành, 226 Vạn Phúc, Ngọc Hà, Hà Nội </span>
-            </div>
-        </div>
-    </div>
-
-    <div class="megamenu__main d-flex flex-column">
-        <div class="megamenu__top d-flex align-items-center justify-content-between">
-            <span class="megamenu__heading">Navigation</span>
-            <a href="javascript:void(0)" class="megamenu__close d-flex align-items-center justify-content-center" id="menuClose" role="button" aria-label="Đóng menu">
-                <i class="fal fa-times"></i>
-            </a>
-        </div>
-
-        <div class="megamenu__list">
-            <div class="megamenu__item">
-                <span class="megamenu__link" data-img="./images/menu-about.png">Giới thiệu về chúng tôi</span>
-                <div class="megamenu__sub d-none d-lg-flex flex-column">
-                    <span class="megamenu__sub-link">Bài viết giới thiệu</span>
-                    <span class="megamenu__sub-link">Hệ thống đối tác</span>
-                    <span class="megamenu__sub-link">Báo chí nói về chúng tôi</span>
-                </div>
-            </div>
-            <div class="megamenu__item">
-                <span class="megamenu__link" data-img="./images/menu-tech.png">Công nghệ đột phá</span>
-                <div class="megamenu__sub d-none d-lg-flex flex-column">
-                    <span class="megamenu__sub-link" data-img="./images/menu-tech-exosome.png">Công nghệ Exosome thực vật</span>
-                    <span class="megamenu__sub-link">Công nghệ Nano Liposome</span>
-                    <span class="megamenu__sub-link">Công nghệ Microbiome</span>
-                    <span class="megamenu__sub-link">Công nghệ Peptide tinh khiết</span>
-                    <span class="megamenu__sub-link">Các công nghệ khác</span>
-                </div>
-            </div>
-            <div class="megamenu__item">
-                <span class="megamenu__link" data-img="./images/menu-pro.png">Sản phẩm Chuyên nghiệp</span>
-                <div class="megamenu__sub d-none d-lg-flex flex-column">
-                    <span class="megamenu__sub-link">Exosome Cera-HA</span>
-                    <span class="megamenu__sub-link">Exosome Purifying AC</span>
-                    <span class="megamenu__sub-link">Exosome Melavita-C</span>
-                    <span class="megamenu__sub-link">Ceramide</span>
-                    <span class="megamenu__sub-link">Azulene</span>
-                    <span class="megamenu__sub-link">RMA</span>
-                    <span class="megamenu__sub-link">Các sản phẩm khác</span>
-                </div>
-            </div>
-            <div class="megamenu__item">
-                <span class="megamenu__link" data-img="./images/menu-homecare.png">Sản phẩm Homecare</span>
-                <div class="megamenu__sub d-none d-lg-flex flex-column">
-                    <span class="megamenu__sub-link" data-img="./images/menu-homecare-cleansing.png">Làm sạch</span>
-                    <span class="megamenu__sub-link">Làm dịu và cân bằng</span>
-                    <span class="megamenu__sub-link">Dưỡng chuyên biệt</span>
-                    <span class="megamenu__sub-link">Bảo vệ</span>
-                    <span class="megamenu__sub-link">Bổ sung phục hồi</span>
-                </div>
-            </div>
-            <div class="megamenu__item">
-                <span class="megamenu__link" data-img="./images/menu-experts.png">Đội ngũ chuyên gia</span>
-                <div class="megamenu__sub d-none d-lg-flex flex-column">
-                    <span class="megamenu__sub-link" data-img="./images/menu-expert-a.png">Chuyên gia A</span>
-                    <span class="megamenu__sub-link">Chuyên gia B</span>
-                    <span class="megamenu__sub-link">Chuyên gia C</span>
-                </div>
-            </div>
-            <div class="megamenu__item">
-                <span class="megamenu__link" data-img="./images/menu-default.png">Chính sách</span>
-                <div class="megamenu__sub d-none d-lg-flex flex-column">
-                    <span class="megamenu__sub-link">Chính sách bảo mật</span>
-                    <span class="megamenu__sub-link">Chính sách vận chuyển</span>
-                    <span class="megamenu__sub-link">Chính sách đổi trả</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="megamenu__bottom d-flex flex-column">
-            <span class="megamenu__bottom-link">Tin tức</span>
-            <span class="megamenu__bottom-link">Liên hệ</span>
-        </div>
-    </div>
-</div>
-`;
+    const mount = (el, url, html, eventName) => {
+        const paint = (markup) => {
+            el.innerHTML = markup;
+            document.dispatchEvent(new Event(eventName));
+        };
+        paint(html);
+        if (location.protocol === 'file:') return;
+        fetch(url).then((response) => {
+            if (!response.ok) throw new Error(response.status);
+            return response.text();
+        }).then((next) => {
+            if (next.trim() !== html.trim()) paint(next);
+        }).catch(() => {});
+    };
 
     class AppHeader extends HTMLElement {
         connectedCallback() {
-            this.innerHTML = headerTemplate;
+            if (this._mounted) return;
+            this._mounted = true;
+            mount(this, './component/header.html', headerHTML, 'header:ready');
         }
     }
 
@@ -185,80 +29,11 @@
         customElements.define('app-header', AppHeader);
     }
 
-    const footerTemplate = `
-<footer class="footer">
-    <img class="footer__banner-img w-100" src="./images/footer-banner.jpg" alt="Chăm sóc làn da cùng DERMAFIRM" loading="lazy">
-    <div class="footer__bottom">
-        <div class="container">
-            <div class="footer__stage">
-                <div class="footer__mark" aria-hidden="true">DERM<span class="footer__mark-a">A</span>FIRM</div>
-                <div class="footer__body">
-                    <div class="footer__main d-flex justify-content-between align-items-start">
-                        <div class="footer__menus d-flex">
-                            <div class="footer__col d-flex flex-column">
-                                <div class="footer__col-title">DERMAFIRM</div>
-                                <div class="footer__links d-flex flex-column">
-                                    <span class="footer__link">Giới thiệu về chúng tôi</span>
-                                    <span class="footer__link">Công nghệ đột phá</span>
-                                    <span class="footer__link">Đội ngũ chuyên gia</span>
-                                </div>
-                            </div>
-                            <div class="footer__col d-flex flex-column">
-                                <div class="footer__col-title">SẢN PHẨM</div>
-                                <div class="footer__links d-flex flex-column">
-                                    <span class="footer__link">Sản phẩm Chuyên nghiệp</span>
-                                    <span class="footer__link">Sản phẩm Homecare</span>
-                                </div>
-                            </div>
-                            <div class="footer__col d-flex flex-column">
-                                <div class="footer__col-title">CHÍNH SÁCH</div>
-                                <div class="footer__links d-flex flex-column">
-                                    <span class="footer__link">Chính sách bảo mật</span>
-                                    <span class="footer__link">Điều khoản sử dụng</span>
-                                    <span class="footer__link">Chính sách quyền riêng tư</span>
-                                </div>
-                            </div>
-                            <div class="footer__col d-flex flex-column">
-                                <div class="footer__col-title">KẾT NỐI</div>
-                                <div class="footer__links d-flex flex-column">
-                                    <a href="https://facebook.com" class="footer__link" target="_blank" rel="noopener noreferrer">Facebook</a>
-                                    <a href="https://instagram.com" class="footer__link" target="_blank" rel="noopener noreferrer">Instagram</a>
-                                    <a href="https://tiktok.com" class="footer__link" target="_blank" rel="noopener noreferrer">Tiktok</a>
-                                </div>
-                            </div>
-                        </div>
-                        <form class="footer__form d-flex flex-column" method="post">
-                            <div class="footer__form-intro d-flex flex-column">
-                                <div class="footer__form-title">Chăm sóc làn da của bạn mỗi ngày</div>
-                                <div class="footer__form-desc">Hãy để lại thông tin, đội ngũ tư vấn của chúng tôi sẽ liên hệ trong thời gian sớm nhất, giải đáp mọi thắc mắc và đồng hành cùng bạn.</div>
-                            </div>
-                            <div class="footer__form-fields d-flex flex-column">
-                                <div class="footer__form-row d-flex">
-                                    <label class="footer__field">
-                                        <input class="footer__input" type="text" name="name" placeholder="Họ và tên *" required autocomplete="name" aria-label="Họ và tên">
-                                    </label>
-                                    <label class="footer__field">
-                                        <input class="footer__input" type="tel" name="phone" placeholder="Số điện thoại *" required autocomplete="tel" aria-label="Số điện thoại">
-                                    </label>
-                                </div>
-                                <label class="footer__field footer__field--message">
-                                    <textarea class="footer__input footer__input--message" name="message" rows="3" placeholder="Lời nhắn của bạn cho chúng tôi" aria-label="Lời nhắn"></textarea>
-                                </label>
-                            </div>
-                            <button type="submit" class="footer__submit">Gửi thông tin</button>
-                        </form>
-                    </div>
-                    <div class="footer__copy">Copyright 2026 by DERMAFIRM. All rights reserved.</div>
-                </div>
-            </div>
-        </div>
-    </div>
-</footer>
-`;
-
     class AppFooter extends HTMLElement {
         connectedCallback() {
-            this.innerHTML = footerTemplate;
+            if (this._mounted) return;
+            this._mounted = true;
+            mount(this, './component/footer.html', footerHTML, 'footer:ready');
         }
     }
 
@@ -266,4 +41,3 @@
         customElements.define('app-footer', AppFooter);
     }
 })();
-

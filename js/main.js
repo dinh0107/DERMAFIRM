@@ -33,25 +33,23 @@ function initLenis() {
 }
 
 function initHeader(lenis) {
-    const $header = $('.header');
-    const $lang = $('#langSelector');
-
     const syncScrolled = () => {
-        $header.toggleClass('header--scrolled', lenis.scroll > HEADER_SCROLL_OFFSET);
+        $('.header').toggleClass('header--scrolled', lenis.scroll > HEADER_SCROLL_OFFSET);
     };
 
     lenis.on('scroll', syncScrolled);
+    $(document).on('header:ready', syncScrolled);
     syncScrolled();
 
-    $('#langToggle').on('click', (event) => {
-        event.stopPropagation();
+    $(document).on('click', '#langToggle', (event) => {
+        event.preventDefault();
         $('#searchDrawer').removeClass('search-drawer--open').attr('aria-hidden', true);
-        $lang.toggleClass('header__lang--open');
+        $('#langSelector').toggleClass('header__lang--open');
     });
 
-    $lang.on('click', '.header__lang-item', function (event) {
+    $(document).on('click', '.header__lang-item', function (event) {
         event.preventDefault();
-        event.stopPropagation();
+        const $lang = $('#langSelector');
         const $item = $(this);
         $lang.find('.header__lang-item').removeClass('header__lang-item--active');
         $item.addClass('header__lang-item--active');
@@ -59,55 +57,52 @@ function initHeader(lenis) {
         $lang.removeClass('header__lang--open');
     });
 
-    $(document).on('click', () => $lang.removeClass('header__lang--open'));
+    $(document).on('click', (event) => {
+        if ($(event.target).closest('#langSelector').length) return;
+        $('#langSelector').removeClass('header__lang--open');
+    });
 }
 
 function initSearch() {
-    const $drawer = $('#searchDrawer');
-    const $input = $drawer.find('.search-drawer__input');
-
     const close = () => {
-        $drawer.removeClass('search-drawer--open').attr('aria-hidden', true);
+        $('#searchDrawer').removeClass('search-drawer--open').attr('aria-hidden', true);
     };
 
-    $('#searchToggle').on('click', (event) => {
+    $(document).on('click', '#searchToggle', (event) => {
         event.preventDefault();
-        event.stopPropagation();
         $('#langSelector').removeClass('header__lang--open');
+        const $drawer = $('#searchDrawer');
         const open = !$drawer.hasClass('search-drawer--open');
         $drawer.toggleClass('search-drawer--open', open).attr('aria-hidden', !open);
-        if (open) $input.trigger('focus');
+        if (open) $drawer.find('.search-drawer__input').trigger('focus');
     });
 
-    $('#searchClose').on('click', (event) => {
+    $(document).on('click', '#searchClose', (event) => {
         event.preventDefault();
         close();
     });
 
-    $drawer.on('click', (event) => event.stopPropagation());
-
-    $drawer.on('click', '.search-drawer__popular-tag', function (event) {
+    $(document).on('click', '.search-drawer__popular-tag', function (event) {
         event.preventDefault();
-        $input.val($(this).text()).trigger('focus');
+        $('#searchDrawer .search-drawer__input').val($(this).text()).trigger('focus');
     });
 
-    $(document).on('click', close);
+    $(document).on('click', (event) => {
+        if ($(event.target).closest('#searchDrawer, #searchToggle').length) return;
+        close();
+    });
     $(document).on('keydown', (event) => {
         if (event.key === 'Escape') close();
     });
 }
 
 function initCart(lenis) {
-    const $drawer = $('#cartDrawer');
-    const $badge = $('.header__cart-badge');
-    const $count = $drawer.find('.cart-drawer__count');
-    const $checkoutCount = $drawer.find('.cart-drawer__checkout-count');
-    const $total = $drawer.find('.cart-drawer__total-value');
-    const $selectAll = $('#cartSelectAll');
     const formatMoney = (value) => `${value.toLocaleString('vi-VN')}VNĐ`;
     const formatQty = (value) => String(value).padStart(2, '0');
 
     const syncSummary = () => {
+        const $drawer = $('#cartDrawer');
+        if (!$drawer.length) return;
         const $items = $drawer.find('.cart-item');
         let selected = 0;
         let total = 0;
@@ -120,14 +115,15 @@ function initCart(lenis) {
                 total += qty * (Number($item.data('price')) || 0);
             }
         });
-        $count.text(selected);
-        $checkoutCount.text(selected);
-        $badge.text(selected);
-        $total.text(formatMoney(total));
-        $selectAll.prop('checked', $items.length > 0 && $items.find('.cart-item__check:checked').length === $items.length);
+        $drawer.find('.cart-drawer__count').text(selected);
+        $drawer.find('.cart-drawer__checkout-count').text(selected);
+        $('.header__cart-badge').text(selected);
+        $drawer.find('.cart-drawer__total-value').text(formatMoney(total));
+        $('#cartSelectAll').prop('checked', $items.length > 0 && $items.find('.cart-item__check:checked').length === $items.length);
     };
 
     const toggleCart = (open) => {
+        const $drawer = $('#cartDrawer');
         $drawer.toggleClass('cart-drawer--open', open).attr('aria-hidden', !open);
         if (open) {
             lenis.stop();
@@ -136,20 +132,20 @@ function initCart(lenis) {
         }
     };
 
-    $('#cartToggle').on('click', () => toggleCart(true));
-    $('#cartClose, #cartBackdrop').on('click', () => toggleCart(false));
+    $(document).on('click', '#cartToggle', () => toggleCart(true));
+    $(document).on('click', '#cartClose, #cartBackdrop', () => toggleCart(false));
     $(document).on('keydown', (event) => {
-        if (event.key === 'Escape' && $drawer.hasClass('cart-drawer--open')) toggleCart(false);
+        if (event.key === 'Escape' && $('#cartDrawer').hasClass('cart-drawer--open')) toggleCart(false);
     });
 
-    $selectAll.on('change', function () {
-        $drawer.find('.cart-item__check').prop('checked', this.checked);
+    $(document).on('change', '#cartSelectAll', function () {
+        $('#cartDrawer').find('.cart-item__check').prop('checked', this.checked);
         syncSummary();
     });
 
-    $drawer.on('change', '.cart-item__check', syncSummary);
+    $(document).on('change', '.cart-item__check', syncSummary);
 
-    $drawer.on('click', '.cart-item__qty-btn', function (event) {
+    $(document).on('click', '.cart-item__qty-btn', function (event) {
         event.preventDefault();
         const $item = $(this).closest('.cart-item');
         const $value = $item.find('.cart-item__qty-value');
@@ -158,31 +154,30 @@ function initCart(lenis) {
         syncSummary();
     });
 
-    $drawer.on('click', '.cart-item__remove', function (event) {
+    $(document).on('click', '.cart-item__remove', function (event) {
         event.preventDefault();
         $(this).closest('.cart-item').remove();
         syncSummary();
     });
 
-    $('#cartClearAll').on('click', (event) => {
+    $(document).on('click', '#cartClearAll', (event) => {
         event.preventDefault();
-        $drawer.find('.cart-item').remove();
+        $('#cartDrawer').find('.cart-item').remove();
         syncSummary();
     });
 
+    $(document).on('footer:ready header:ready', syncSummary);
     syncSummary();
 }
 
 function initMegamenu(lenis) {
-    const $menu = $('#megamenu');
-    const $toggle = $('#menuToggle');
-    const $preview = $('#menuPreview');
-    const $imgLinks = $menu.find('[data-img]');
-    const defaultSrc = $preview.attr('src');
-
     let previewToken = 0;
+    let defaultSrc = '';
+    let preloaded = false;
 
     const setPreview = (src) => {
+        const $preview = $('#menuPreview');
+        if (!$preview.length || !src) return;
         if ($preview.attr('src') === src && Number(gsap.getProperty($preview[0], 'opacity')) > 0.95) return;
         const token = ++previewToken;
         gsap.killTweensOf($preview);
@@ -200,6 +195,8 @@ function initMegamenu(lenis) {
     };
 
     const toggleMenu = (open) => {
+        const $menu = $('#megamenu');
+        if (!$menu.length) return;
         $menu.toggleClass('megamenu--open', open).attr('aria-hidden', !open);
         if (open) {
             lenis.stop();
@@ -209,17 +206,26 @@ function initMegamenu(lenis) {
         }
     };
 
-    $toggle.one('click', () => $imgLinks.each((_, link) => { new Image().src = link.dataset.img; }));
-    $toggle.on('click', () => toggleMenu(true));
-    $('#menuClose').on('click', () => toggleMenu(false));
+    $(document).on('header:ready', () => {
+        defaultSrc = $('#menuPreview').attr('src') || defaultSrc;
+    });
+
+    $(document).on('click', '#menuToggle', () => {
+        if (!preloaded) {
+            preloaded = true;
+            $('#megamenu [data-img]').each((_, link) => { new Image().src = link.dataset.img; });
+        }
+        toggleMenu(true);
+    });
+    $(document).on('click', '#menuClose', () => toggleMenu(false));
     $(document).on('keydown', (event) => {
         if (event.key === 'Escape') toggleMenu(false);
     });
 
-    $imgLinks.on('mouseenter', function () {
+    $(document).on('mouseenter', '#megamenu [data-img]', function () {
         setPreview($(this).data('img'));
     });
-    $menu.find('.megamenu__list').on('mouseleave', () => setPreview(defaultSrc));
+    $(document).on('mouseleave', '#megamenu .megamenu__list', () => setPreview(defaultSrc));
 }
 
 function initBanner(scrollStep) {
@@ -761,7 +767,7 @@ function initSectionScroll(lenis) {
 }
 
 $(function () {
-    $('.search-drawer__form, .footer__form').on('submit', (event) => event.preventDefault());
+    $(document).on('submit', '.search-drawer__form, .footer__form', (event) => event.preventDefault());
     gsap.registerPlugin(ScrollTrigger);
     const lenis = initLenis();
     initHeader(lenis);

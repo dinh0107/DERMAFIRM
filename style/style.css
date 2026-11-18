@@ -996,10 +996,6 @@ a:hover {
     white-space: nowrap;
     color: var(--watermark-gray);
 }
-.products__reveal_img {
-    height: calc(100vh - var(--header-h));
-    object-fit: cover;
-}
 .watermark__accent {
     font-size: 21.649rem;
 }
@@ -1223,6 +1219,11 @@ a:hover {
     place-self: end stretch;
 }
 
+.products__reveal_img {
+    height: calc(100vh - var(--header-h));
+    object-fit: cover;
+}
+
 .line__img,
 .line__fade,
 .line__spots {
@@ -1252,11 +1253,14 @@ a:hover {
 }
 
 .line__spot {
+    --spot-size: 2.639vw;
     position: absolute;
     top: var(--y);
     left: var(--x);
-    width: 2.639vw;
-    height: 2.639vw;
+    width: var(--spot-size);
+    height: var(--spot-size);
+    margin-top: calc(var(--spot-size) / -2);
+    margin-left: calc(var(--spot-size) / -2);
     border-radius: 50%;
     pointer-events: auto;
     background: radial-gradient(
