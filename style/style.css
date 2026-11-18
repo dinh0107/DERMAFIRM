@@ -67,6 +67,7 @@
     --border-lang: #cecece;
     --font-main: 'SVN-Product Sans', sans-serif;
     --font-display: 'Libre Caslon Condensed', 'SVN-Product Sans', serif;
+    --header-h: calc(9.792rem * 590 / 1444 + 0.625rem + 0.694rem + 0.035rem);
     --fw-regular: 400;
     --fw-bold: 700;
 }
@@ -995,7 +996,10 @@ a:hover {
     white-space: nowrap;
     color: var(--watermark-gray);
 }
-
+.products__reveal_img {
+    height: calc(100vh - var(--header-h));
+    object-fit: cover;
+}
 .watermark__accent {
     font-size: 21.649rem;
 }
@@ -1160,9 +1164,6 @@ a:hover {
 }
 
 .line {
-    height: auto;
-    min-height: 100vh;
-    max-height: none;
     overflow: hidden;
     background-color: var(--bg-white);
 }
@@ -1170,12 +1171,6 @@ a:hover {
 .line .line__stage,
 .line .line__media {
     min-width: 0;
-}
-
-.line .line__stage {
-    height: auto;
-    min-height: 100vh;
-    overflow: visible;
 }
 
 .line__stage {
@@ -1197,11 +1192,11 @@ a:hover {
 }
 
 .line__media {
-    --line-ratio: 1.796;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
     width: 100%;
+    height: 100%;
 }
 
 .line__stage--bottom .line__media,
@@ -1209,16 +1204,23 @@ a:hover {
     place-self: end center;
 }
 
-.line__stage--bottom .line__media--fill {
-    width: max(100%, calc(100vh * var(--line-ratio)));
+.line__media--fill {
+    height: calc(100vh - var(--header-h));
 }
 
 .line__media--fill .line__img {
     width: 100%;
+    height: calc(100vh - var(--header-h));
+    object-fit: cover;
 }
 
 .line__stage--center .line__media {
     place-self: center;
+}
+
+.products__reveal .line__media {
+    height: calc(100vh - var(--header-h));
+    place-self: end stretch;
 }
 
 .line__img,
@@ -1239,7 +1241,7 @@ a:hover {
 }
 
 .line__fade--r4 {
-    --fade-h: 13.889vw;
+    --fade-h: 7.889vw;
     --fade-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.00) 0%, #FFF 75.33%);  
 }
 
@@ -1932,9 +1934,13 @@ a:hover {
         background-color: var(--bg-white);
     }
 
-    .line,
-    .line .line__stage {
-        min-height: 0;
+    .products__reveal .line__media,
+    .products__reveal_img {
+        height: auto;
+    }
+
+    .products__reveal_img {
+        object-fit: initial;
     }
 
     .line {
@@ -1950,6 +1956,12 @@ a:hover {
     .line__media,
     .line__media--fill {
         width: 100%;
+        height: auto;
+    }
+
+    .line__media--fill .line__img {
+        height: auto;
+        object-fit: initial;
     }
 
     .line__fade,

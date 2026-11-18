@@ -24,9 +24,6 @@ const PRODUCTS_GRID_ROWS = 10;
 
 const remToPx = (rem) => rem * parseFloat(getComputedStyle(document.documentElement).fontSize);
 
-if (history.scrollRestoration) history.scrollRestoration = 'manual';
-window.scrollTo(0, 0);
-
 function initLenis() {
     const lenis = new Lenis();
     lenis.on('scroll', ScrollTrigger.update);
@@ -452,15 +449,6 @@ function initProducts(scrollStep) {
 }
 
 function initLine() {
-    $('.line').each((_, section) => {
-        $(section).data('scrollPoints', () => {
-            const start = getSectionStart(section);
-            const extra = Math.round(section.offsetHeight - window.innerHeight);
-            if (extra <= SECTION_SNAP_GAP) return [start];
-            return [start, start + extra];
-        });
-    });
-
     gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
         $('.line').each((_, section) => {
             const $section = $(section);
@@ -775,9 +763,7 @@ function initSectionScroll(lenis) {
 $(function () {
     $('.search-drawer__form, .footer__form').on('submit', (event) => event.preventDefault());
     gsap.registerPlugin(ScrollTrigger);
-    window.scrollTo(0, 0);
     const lenis = initLenis();
-    lenis.scrollTo(0, { immediate: true, force: true });
     initHeader(lenis);
     initSearch();
     initCart(lenis);
@@ -792,12 +778,6 @@ $(function () {
     initNews();
 
     let refreshTimer;
-    let booting = true;
-    const resetTop = () => {
-        window.scrollTo(0, 0);
-        lenis.scrollTo(0, { immediate: true, force: true });
-        ScrollTrigger.update();
-    };
     const refreshScroll = () => {
         clearTimeout(refreshTimer);
         refreshTimer = setTimeout(() => {
@@ -806,21 +786,14 @@ $(function () {
                 return;
             }
             ScrollTrigger.refresh();
-            if (booting) resetTop();
-            else scrollStep.settle();
+            scrollStep.settle();
         }, 200);
     };
     $(window).on('load', () => {
         ScrollTrigger.refresh();
-        resetTop();
-        booting = false;
-    });
-    window.addEventListener('pageshow', () => {
-        if (!booting) return;
-        resetTop();
+        scrollStep.settle();
     });
     $('main img, main video').on('load', refreshScroll);
     ScrollTrigger.refresh();
-    resetTop();
 });
     
