@@ -1,7 +1,6 @@
 @font-face {
     font-family: 'SVN-Product Sans';
-    src: url('../webfonts/SVN-Product%20Sans%20Regular.otf') format('opentype'),
-        url('../webfonts/SVN-Product Sans Regular.otf') format('opentype');
+    src: url('../webfonts/SVN-Product-Sans-Regular.otf') format('opentype');
     font-weight: 400;
     font-style: normal;
     font-display: swap;
@@ -9,26 +8,7 @@
 
 @font-face {
     font-family: 'SVN-Product Sans';
-    src: url('../webfonts/SVN-Product%20Sans%20Bold.otf') format('opentype'),
-        url('../webfonts/SVN-Product Sans Bold.otf') format('opentype');
-    font-weight: 700;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'Product Sans';
-    src: url('../webfonts/SVN-Product%20Sans%20Regular.otf') format('opentype'),
-        url('../webfonts/SVN-Product Sans Regular.otf') format('opentype');
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'Product Sans';
-    src: url('../webfonts/SVN-Product%20Sans%20Bold.otf') format('opentype'),
-        url('../webfonts/SVN-Product Sans Bold.otf') format('opentype');
+    src: url('../webfonts/SVN-Product-Sans-Bold.otf') format('opentype');
     font-weight: 700;
     font-style: normal;
     font-display: swap;
@@ -85,7 +65,7 @@
     --bg-qty: #f5f6f8;
     --text-danger: #d22323;
     --border-lang: #cecece;
-    --font-main: 'SVN-Product Sans', 'Product Sans', sans-serif;
+    --font-main: 'SVN-Product Sans', sans-serif;
     --font-display: 'Libre Caslon Condensed', 'SVN-Product Sans', serif;
     --fw-regular: 400;
     --fw-bold: 700;

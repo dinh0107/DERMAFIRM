@@ -773,6 +773,7 @@ function initSectionScroll(lenis) {
 }
 
 $(function () {
+    $('.search-drawer__form, .footer__form').on('submit', (event) => event.preventDefault());
     gsap.registerPlugin(ScrollTrigger);
     window.scrollTo(0, 0);
     const lenis = initLenis();
