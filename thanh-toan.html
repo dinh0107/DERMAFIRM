@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanh toán đơn hàng - DERMAFIRM Việt Nam</title>
+    <link rel="icon" type="image/png"
+        href="//dermafirmshop.com/cdn/shop/files/DERMA_FAV_4448038e-749a-4311-b12a-8956b858a03b.png?crop=center&amp;height=32&amp;v=1669595452&amp;width=32">
+    <meta name="description" content="Thanh toán đơn hàng DERMAFIRM - hoàn tất thông tin nhận hàng và phương thức thanh toán.">
+    <meta property="og:title" content="Thanh toán đơn hàng - DERMAFIRM Việt Nam">
+    <meta property="og:description" content="Thanh toán đơn hàng DERMAFIRM - hoàn tất thông tin nhận hàng và phương thức thanh toán.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="./images/catalog-p1.png">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/owl.carousel@2.3.4/dist/assets/owl.carousel.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.css">
+    <link rel="stylesheet" href="./style/all.css">
+    <link rel="stylesheet" href="./style/style.css?v=cart-empty-3">
+</head>
+
+<body>
+    <app-header></app-header>
+
+    <main>
+        <div class="checkout">
+            <div class="container">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb checkout__crumb">
+                        <li class="breadcrumb-item"><a href="./index.html">Trang chủ</a></li>
+                        <li class="breadcrumb-item"><a href="./danh-sach-san-pham.html">Exosome Cera - HA</a></li>
+                        <li class="breadcrumb-item"><a href="./chi-tiet-san-pham.html">Mild micellar cleansing water Nước tẩy trang sạch sâu &amp; tái tạo độ ẩm sinh học.</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Thanh toán</li>
+                    </ol>
+                </nav>
+
+                <h1 class="section-title checkout__title">Thanh toán <span class="section-title__accent">đơn hàng</span></h1>
+
+                <form class="checkout__form" action="javascript:void(0)">
+                    <div class="row checkout__grid">
+                        <div class="col-12 col-lg-7 checkout__main">
+                            <div class="checkout-panel">
+                                <h2 class="checkout-panel__title">Thông tin nhận hàng</h2>
+                                <div class="checkout-panel__body">
+                                    <div class="row checkout-panel__fields">
+                                        <div class="col-md-6 checkout-panel__col">
+                                            <label class="checkout-field">
+                                                <span class="sr-only">Tên người nhận</span>
+                                                <input class="checkout-field__input" type="text" name="receiver_name"
+                                                    placeholder="Tên người nhận *" required>
+                                            </label>
+                                        </div>
+                                        <div class="col-md-6 checkout-panel__col">
+                                            <label class="checkout-field">
+                                                <span class="sr-only">Số điện thoại người nhận</span>
+                                                <input class="checkout-field__input" type="tel" name="receiver_phone"
+                                                    placeholder="Số điện thoại người nhận *" required>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <div class="checkout-address">
+                                        <div class="checkout-address__head d-flex align-items-center justify-content-between">
+                                            <div class="checkout-address__label">Địa chỉ nhận hàng (Sau sát nhập) <span class="checkout-address__req">*</span></div>
+                                            <a class="checkout-address__add d-inline-flex align-items-center" href="javascript:void(0)" role="button" data-address-open>
+                                                Thêm địa chỉ
+                                                <i class="fal fa-plus" aria-hidden="true"></i>
+                                            </a>
+                                        </div>
+                                        <div class="checkout-address__list">
+                                            <div class="checkout-option checkout-address__item d-flex align-items-center" data-province="ha-noi" data-ward="tuong-mai" data-street="24 Nguyễn An Ninh" data-name="Quận Hoàng Mai, Hà Nội" data-default="true">
+                                                <label class="checkout-option__pick d-flex align-items-center">
+                                                    <input class="checkout-option__input" type="radio" name="shipping_address" value="addr-1" checked>
+                                                    <span class="checkout-option__mark" aria-hidden="true"></span>
+                                                    <span class="checkout-option__content">
+                                                        <span class="checkout-option__row d-flex align-items-center flex-wrap">
+                                                            <span class="checkout-option__name">Quận Hoàng Mai, Hà Nội</span>
+                                                            <span class="checkout-option__badge">Mặc định</span>
+                                                        </span>
+                                                        <span class="checkout-option__desc">24 Nguyễn An Ninh, phường Tương Mai, quận Hoàng Mai, Hà Nội</span>
+                                                    </span>
+                                                </label>
+                                                <div class="checkout-option__actions d-flex align-items-center">
+                                                    <a class="checkout-option__action checkout-option__action--edit" href="javascript:void(0)" role="button" data-address-edit aria-label="Sửa địa chỉ">
+                                                        <i class="fal fa-pen" aria-hidden="true"></i>
+                                                    </a>
+                                                    <span class="checkout-option__sep" aria-hidden="true"></span>
+                                                    <a class="checkout-option__action checkout-option__action--remove" href="javascript:void(0)" role="button" data-address-remove aria-label="Xóa địa chỉ">
+                                                        <i class="fal fa-trash-alt" aria-hidden="true"></i>
+                                                    </a>
+                                                </div>
+                                            </div>
+                                            <div class="checkout-option checkout-address__item d-flex align-items-center" data-province="ha-noi" data-ward="quan-hoa" data-street="165 Dương Quảng Hàm" data-name="Quận Cầu Giấy, Hà Nội" data-default="false">
+                                                <label class="checkout-option__pick d-flex align-items-center">
+                                                    <input class="checkout-option__input" type="radio" name="shipping_address" value="addr-2">
+                                                    <span class="checkout-option__mark" aria-hidden="true"></span>
+                                                    <span class="checkout-option__content">
+                                                        <span class="checkout-option__row d-flex align-items-center flex-wrap">
+                                                            <span class="checkout-option__name">Quận Cầu Giấy, Hà Nội</span>
+                                                        </span>
+                                                        <span class="checkout-option__desc">165 Dương Quảng Hàm, phường Quan Hoa, quận Cầu Giấy, Hà Nội</span>
+                                                    </span>
+                                                </label>
+                                                <div class="checkout-option__actions d-flex align-items-center">
+                                                    <a class="checkout-option__action checkout-option__action--edit" href="javascript:void(0)" role="button" data-address-edit aria-label="Sửa địa chỉ">
+                                                        <i class="fal fa-pen" aria-hidden="true"></i>
+                                                    </a>
+                                                    <span class="checkout-option__sep" aria-hidden="true"></span>
+                                                    <a class="checkout-option__action checkout-option__action--remove" href="javascript:void(0)" role="button" data-address-remove aria-label="Xóa địa chỉ">
+                                                        <i class="fal fa-trash-alt" aria-hidden="true"></i>
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <label class="checkout-field">
+                                        <span class="sr-only">Ghi chú cho chúng tôi</span>
+                                        <textarea class="checkout-field__input checkout-field__input--area" name="note"
+                                            placeholder="Ghi chú cho chúng tôi" rows="2"></textarea>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="checkout-panel">
+                                <div class="checkout-panel__head d-flex align-items-center justify-content-between">
+                                    <h2 class="checkout-panel__title">Chọn cửa hàng/đại lý giao hàng</h2>
+                                    <a class="checkout-panel__filter d-inline-flex align-items-center" href="javascript:void(0)" role="button">
+                                        <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                                        Lọc theo các đại lý ở gần bạn
+                                    </a>
+                                </div>
+                                <div class="checkout-panel__list">
+                                    <label class="checkout-option d-flex align-items-center">
+                                        <input class="checkout-option__input" type="radio" name="store" value="a" checked>
+                                        <span class="checkout-option__mark" aria-hidden="true"></span>
+                                        <span class="checkout-option__content">
+                                            <span class="checkout-option__name checkout-option__name--lg">Đại lý phân phối Hoàng Mai</span>
+                                            <span class="checkout-option__meta d-flex align-items-center flex-wrap">
+                                                <span class="checkout-option__pin d-inline-flex align-items-center">
+                                                    <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                                                    Địa chỉ:
+                                                </span>
+                                                <span class="checkout-option__desc">18 Tam Trinh, phường Mai Động, quận Hoàng Mai, Hà Nội</span>
+                                                <span class="checkout-option__pipe" aria-hidden="true">|</span>
+                                                <span class="checkout-option__distance">Cách bạn 2km</span>
+                                            </span>
+                                        </span>
+                                    </label>
+                                    <label class="checkout-option d-flex align-items-center">
+                                        <input class="checkout-option__input" type="radio" name="store" value="b">
+                                        <span class="checkout-option__mark" aria-hidden="true"></span>
+                                        <span class="checkout-option__content">
+                                            <span class="checkout-option__name checkout-option__name--lg">Đại lý phân phối Cầu Giấy</span>
+                                            <span class="checkout-option__meta d-flex align-items-center flex-wrap">
+                                                <span class="checkout-option__pin d-inline-flex align-items-center">
+                                                    <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                                                    Địa chỉ:
+                                                </span>
+                                                <span class="checkout-option__desc">165 Dương Quảng Hàm, phường Quan Hoa, quận Cầu Giấy, Hà Nội</span>
+                                                <span class="checkout-option__pipe" aria-hidden="true">|</span>
+                                                <span class="checkout-option__distance">Cách bạn 5km</span>
+                                            </span>
+                                        </span>
+                                    </label>
+                                    <label class="checkout-option d-flex align-items-center">
+                                        <input class="checkout-option__input" type="radio" name="store" value="c">
+                                        <span class="checkout-option__mark" aria-hidden="true"></span>
+                                        <span class="checkout-option__content">
+                                            <span class="checkout-option__name checkout-option__name--lg">Đại lý phân phối Thanh Xuân</span>
+                                            <span class="checkout-option__meta d-flex align-items-center flex-wrap">
+                                                <span class="checkout-option__pin d-inline-flex align-items-center">
+                                                    <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                                                    Địa chỉ:
+                                                </span>
+                                                <span class="checkout-option__desc">72 Nguyễn Trãi, phường Thượng Đình, quận Thanh Xuân, Hà Nội</span>
+                                                <span class="checkout-option__pipe" aria-hidden="true">|</span>
+                                                <span class="checkout-option__distance">Cách bạn 7km</span>
+                                            </span>
+                                        </span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="checkout-panel">
+                                <h2 class="checkout-panel__title">Phương thức thanh toán</h2>
+                                <label class="checkout-option checkout-option--pay d-flex align-items-center">
+                                    <input class="checkout-option__input" type="radio" name="payment" value="cod" checked>
+                                    <span class="checkout-option__mark" aria-hidden="true"></span>
+                                    <span class="checkout-option__pay d-flex align-items-center">
+                                        <img class="checkout-option__cod" src="./images/checkout-cod.svg" alt="">
+                                        <span class="checkout-option__pay-text">Thanh toán khi nhận hàng</span>
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-lg-5 checkout__aside">
+                            <div class="checkout-summary">
+                                <h2 class="checkout-summary__title">Chi tiết đơn hàng</h2>
+                                <div class="checkout-summary__list">
+                                    <div class="checkout-line d-flex align-items-center justify-content-between">
+                                        <div class="checkout-line__main d-flex align-items-center">
+                                            <div class="checkout-line__media">
+                                                <img class="checkout-line__img w-100" src="./images/cart-product.png"
+                                                    alt="Mild micellar cleansing water" loading="lazy">
+                                            </div>
+                                            <div class="checkout-line__info">
+                                                <a class="checkout-line__name" href="./chi-tiet-san-pham.html">Mild micellar cleansing water</a>
+                                                <div class="checkout-line__meta d-flex align-items-center">
+                                                    <span class="checkout-line__price">2.800.000VNĐ</span>
+                                                    <span class="checkout-line__sep" aria-hidden="true"></span>
+                                                    <span class="checkout-line__qty">SL: 2</span>
+                                                </div>
+                                                <div class="checkout-line__vol">Dung tích: <span>1000ml/</span></div>
+                                            </div>
+                                        </div>
+                                        <div class="checkout-line__total">5.600.000VNĐ</div>
+                                    </div>
+                                    <div class="checkout-line d-flex align-items-center justify-content-between">
+                                        <div class="checkout-line__main d-flex align-items-center">
+                                            <div class="checkout-line__media">
+                                                <img class="checkout-line__img w-100" src="./images/cart-product.png"
+                                                    alt="Mild micellar cleansing water" loading="lazy">
+                                            </div>
+                                            <div class="checkout-line__info">
+                                                <a class="checkout-line__name" href="./chi-tiet-san-pham.html">Mild micellar cleansing water</a>
+                                                <div class="checkout-line__meta d-flex align-items-center">
+                                                    <span class="checkout-line__price">2.800.000VNĐ</span>
+                                                    <span class="checkout-line__sep" aria-hidden="true"></span>
+                                                    <span class="checkout-line__qty">SL: 2</span>
+                                                </div>
+                                                <div class="checkout-line__vol">Dung tích: <span>1000ml/</span></div>
+                                            </div>
+                                        </div>
+                                        <div class="checkout-line__total">5.600.000VNĐ</div>
+                                    </div>
+                                    <div class="checkout-line d-flex align-items-center justify-content-between">
+                                        <div class="checkout-line__main d-flex align-items-center">
+                                            <div class="checkout-line__media">
+                                                <img class="checkout-line__img w-100" src="./images/cart-product.png"
+                                                    alt="Mild micellar cleansing water" loading="lazy">
+                                            </div>
+                                            <div class="checkout-line__info">
+                                                <a class="checkout-line__name" href="./chi-tiet-san-pham.html">Mild micellar cleansing water</a>
+                                                <div class="checkout-line__meta d-flex align-items-center">
+                                                    <span class="checkout-line__price">2.800.000VNĐ</span>
+                                                    <span class="checkout-line__sep" aria-hidden="true"></span>
+                                                    <span class="checkout-line__qty">SL: 2</span>
+                                                </div>
+                                                <div class="checkout-line__vol">Dung tích: <span>1000ml/</span></div>
+                                            </div>
+                                        </div>
+                                        <div class="checkout-line__total">5.600.000VNĐ</div>
+                                    </div>
+                                </div>
+
+                                <div class="checkout-summary__breakdown">
+                                    <div class="checkout-summary__rule" aria-hidden="true"></div>
+                                    <div class="checkout-summary__rows">
+                                        <div class="checkout-summary__row d-flex align-items-center justify-content-between">
+                                            <span class="checkout-summary__label">Tạm tính ( 3 sản phẩm ):</span>
+                                            <span class="checkout-summary__value">16.800.000VNĐ</span>
+                                        </div>
+                                        <div class="checkout-summary__row d-flex align-items-center justify-content-between">
+                                            <span class="checkout-summary__label">Phí vận chuyển:</span>
+                                            <span class="checkout-summary__value">0VNĐ</span>
+                                        </div>
+                                    </div>
+                                    <div class="checkout-summary__rule" aria-hidden="true"></div>
+                                    <div class="checkout-summary__total d-flex align-items-center justify-content-between">
+                                        <span class="checkout-summary__label">Tổng cộng</span>
+                                        <span class="checkout-summary__grand">16.800.000VNĐ</span>
+                                    </div>
+                                </div>
+
+                                <div class="checkout-summary__foot">
+                                    <label class="cart-check checkout-summary__agree d-flex align-items-start">
+                                        <input class="cart-check__input" type="checkbox" name="agree" checked required>
+                                        <span class="cart-check__box d-inline-flex align-items-center justify-content-center"><i class="fas fa-check"></i></span>
+                                        <span class="cart-check__label checkout-summary__agree-text">
+                                            Tôi đã đọc &amp; đồng ý với
+                                            <a href="javascript:void(0)">Điều khoản dịch vụ</a>
+                                            &amp;
+                                            <a href="javascript:void(0)">Chính sách bảo mật</a>
+                                            của Dermafirm Việt Nam.
+                                        </span>
+                                    </label>
+                                    <button class="checkout-summary__submit" type="submit">Xác nhận đặt hàng</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <div class="cta-sticky">
+        <a class="cta-sticky__btn" href="tel:0911.966.116" aria-label="Gọi hotline">
+            <img src="./images/cta-phone.svg" alt="" width="48" height="48">
+        </a>
+        <a class="cta-sticky__btn" href="https://facebook.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Nhắn Messenger">
+            <img src="./images/cta-messenger.svg" alt="" width="48" height="48">
+        </a>
+    </div>
+
+    <div class="address-modal" id="addressModal" aria-hidden="true">
+        <div class="address-modal__backdrop" data-address-close></div>
+        <div class="address-modal__panel" role="dialog" aria-modal="true" aria-labelledby="addressModalTitle">
+            <div class="address-modal__head d-flex align-items-center justify-content-between">
+                <h2 class="address-modal__title" id="addressModalTitle">Thêm địa chỉ nhận hàng</h2>
+                <a class="address-modal__close d-inline-flex align-items-center justify-content-center" href="javascript:void(0)" role="button" data-address-close aria-label="Đóng">
+                    <i class="fal fa-times" aria-hidden="true"></i>
+                </a>
+            </div>
+            <form class="address-modal__form" action="javascript:void(0)">
+                <input type="hidden" name="mode" value="add">
+                <input type="hidden" name="edit_id" value="">
+                <div class="address-modal__fields">
+                    <div class="row address-modal__row">
+                        <div class="col-md-6 address-modal__col">
+                            <label class="address-modal__field address-modal__field--select">
+                                <span class="sr-only">Chọn tỉnh/thành phố</span>
+                                <select class="address-modal__control" name="province" required>
+                                    <option value="" selected disabled>Chọn tỉnh/thành phố *</option>
+                                    <option value="ha-noi">Hà Nội</option>
+                                    <option value="ho-chi-minh">Hồ Chí Minh</option>
+                                    <option value="da-nang">Đà Nẵng</option>
+                                </select>
+                                <i class="fal fa-chevron-down address-modal__caret" aria-hidden="true"></i>
+                            </label>
+                        </div>
+                        <div class="col-md-6 address-modal__col">
+                            <label class="address-modal__field address-modal__field--select">
+                                <span class="sr-only">Phường/Xã</span>
+                                <select class="address-modal__control" name="ward" required>
+                                    <option value="" selected disabled>Phường/Xã*</option>
+                                    <option value="tuong-mai">Phường Tương Mai</option>
+                                    <option value="mai-dong">Phường Mai Động</option>
+                                    <option value="quan-hoa">Phường Quan Hoa</option>
+                                    <option value="thuong-dinh">Phường Thượng Đình</option>
+                                    <option value="ben-nghe">Phường Bến Nghé</option>
+                                    <option value="hai-chau-1">Phường Hải Châu 1</option>
+                                </select>
+                                <i class="fal fa-chevron-down address-modal__caret" aria-hidden="true"></i>
+                            </label>
+                        </div>
+                    </div>
+                    <label class="address-modal__field">
+                        <span class="sr-only">Địa chỉ cụ thể</span>
+                        <input class="address-modal__control" type="text" name="street" placeholder="Ví dụ: 24 Nguyễn An Ninh" required>
+                    </label>
+                </div>
+                <div class="address-modal__default d-flex align-items-center justify-content-between">
+                    <span class="address-modal__default-label">Đặt làm địa chỉ mặc định</span>
+                    <label class="address-switch">
+                        <input class="address-switch__input" type="checkbox" name="is_default" checked>
+                        <span class="address-switch__track" aria-hidden="true"></span>
+                        <span class="sr-only">Đặt làm địa chỉ mặc định</span>
+                    </label>
+                </div>
+                <button class="address-modal__submit" type="submit">Thêm địa chỉ</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="order-success" id="orderSuccess" aria-hidden="true">
+        <div class="order-success__backdrop" data-order-success-close></div>
+        <div class="order-success__panel" role="dialog" aria-modal="true" aria-labelledby="orderSuccessTitle">
+            <div class="order-success__hero">
+                <img class="order-success__icon" src="./images/order-success.svg" alt="">
+                <h2 class="order-success__title" id="orderSuccessTitle">Đặt hàng thành công</h2>
+                <div class="order-success__desc">Đơn hàng của bạn đã được ghi nhận và đang được xử lý. Chúng tôi sẽ sớm xác nhận đơn hàng và gửi thông tin cập nhật đến bạn qua email hoặc số điện thoại đã đăng ký.</div>
+            </div>
+            <div class="order-success__rule" aria-hidden="true"></div>
+            <div class="order-success__row d-flex align-items-start justify-content-between">
+                <span class="order-success__label">Thời gian giao hàng dự kiến</span>
+                <span class="order-success__value">15/11/2026 - 20/11/2026</span>
+            </div>
+            <div class="order-success__row d-flex align-items-start justify-content-between">
+                <span class="order-success__label">Phương thức thanh toán</span>
+                <span class="order-success__value">Thanh toán khi nhận hàng</span>
+            </div>
+            <div class="order-success__rule" aria-hidden="true"></div>
+            <div class="order-success__actions d-flex">
+                <a class="order-success__btn order-success__btn--dark d-inline-flex align-items-center justify-content-center" href="./index.html">Về trang chủ</a>
+                <a class="order-success__btn order-success__btn--primary d-inline-flex align-items-center justify-content-center" href="./danh-sach-san-pham.html">Xem các sản phẩm khác</a>
+            </div>
+        </div>
+    </div>
+
+    <app-footer></app-footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/waypoints/4.0.1/jquery.waypoints.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Counter-Up/1.0.0/jquery.counterup.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/owl.carousel@2.3.4/dist/owl.carousel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
+    <script src="./component/components.js?v=cart-empty-3"></script>
+    <script src="./js/main.js?v=cart-empty-3"></script>
+</body>
+
+</html>

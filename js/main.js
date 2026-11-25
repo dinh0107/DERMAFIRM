@@ -38,7 +38,7 @@ function initLenis() {
 }
 
 function initHeader(lenis) {
-    const lockHeader = $('.partners, .press').length > 0;
+    const lockHeader = $('.partners, .press, .pdp, .checkout, .article, .contact, .search-result').length > 0;
     const syncScrolled = () => {
         $('.header').toggleClass('header--scrolled', lockHeader || lenis.scroll > HEADER_SCROLL_OFFSET);
     };
@@ -67,6 +67,22 @@ function initHeader(lenis) {
         if ($(event.target).closest('#langSelector').length) return;
         $('#langSelector').removeClass('header__lang--open');
     });
+}
+
+function initSearchResult() {
+    const $box = $('.search-result');
+    if (!$box.length) return;
+
+    const $input = $box.find('.search-result__input');
+    const $query = $box.find('.search-result__query');
+    const params = new URLSearchParams(window.location.search);
+    const q = (params.get('q') || $input.val() || '').trim();
+
+    if (q) {
+        $input.val(q);
+        $query.text(q);
+        document.title = `Tìm kiếm: ${q} - DERMAFIRM Việt Nam`;
+    }
 }
 
 function initSearch() {
@@ -104,7 +120,7 @@ function initSearch() {
 
 function syncScrollLock(lenis) {
     const root = document.documentElement;
-    const locked = $('#cartDrawer').hasClass('cart-drawer--open') || $('#megamenu').hasClass('megamenu--open');
+    const locked = $('#cartDrawer').hasClass('cart-drawer--open') || $('#megamenu').hasClass('megamenu--open') || $('#addressModal').hasClass('address-modal--open') || $('#orderSuccess').hasClass('order-success--open');
     const home = root.classList.contains('page-home');
     if (locked && !home && !root.classList.contains('is-scroll-locked')) {
         root.style.setProperty('--scroll-lock', `${window.innerWidth - root.clientWidth}px`);
@@ -137,9 +153,15 @@ function initCart(lenis) {
                 total += qty * (Number($item.data('price')) || 0);
             }
         });
-        $drawer.find('.cart-drawer__count').text(selected);
+        const empty = $items.length === 0;
+        $drawer.toggleClass('cart-drawer--empty', empty);
+        // shortcut: Bootstrap .d-flex beats .d-none; drop d-flex when empty
+        $drawer.find('.cart-drawer__toolbar, .cart-drawer__list, .cart-drawer__foot')
+            .toggleClass('d-none', empty)
+            .toggleClass('d-flex', !empty);
+        $drawer.find('.cart-drawer__count').text(empty ? 0 : selected);
         $drawer.find('.cart-drawer__checkout-count').text(selected);
-        $('.header__cart-badge').text(selected);
+        $('.header__cart-badge').text(empty ? 0 : selected);
         $drawer.find('.cart-drawer__total-value').text(formatMoney(total));
         $('#cartSelectAll').prop('checked', $items.length > 0 && $items.find('.cart-item__check:checked').length === $items.length);
     };
@@ -186,6 +208,267 @@ function initCart(lenis) {
 
     $(document).on('footer:ready header:ready', syncSummary);
     syncSummary();
+}
+
+function ellipsisMiddle(el, dots) {
+    const full = el.dataset.full || el.textContent.trim();
+    el.dataset.full = full;
+    el.setAttribute('title', full);
+    el.textContent = full;
+    if (el.scrollWidth <= el.clientWidth + 1) return;
+
+    let lo = 0;
+    let hi = full.length;
+    let best = dots;
+
+    while (lo <= hi) {
+        const keep = (lo + hi) >> 1;
+        const left = Math.ceil(keep * 0.45);
+        const right = keep - left;
+        const text = full.slice(0, left) + dots + full.slice(full.length - right);
+        el.textContent = text;
+        if (el.scrollWidth <= el.clientWidth + 1) {
+            best = text;
+            lo = keep + 1;
+        } else {
+            hi = keep - 1;
+        }
+    }
+
+    el.textContent = best;
+}
+
+function refreshAddressEllipsis() {
+    document.querySelectorAll('.checkout-option__desc').forEach((el) => ellipsisMiddle(el, '...'));
+    document.querySelectorAll('.stores-item__addr-text').forEach((el) => ellipsisMiddle(el, '......'));
+}
+
+function initAddressEllipsis() {
+    if (!$('.checkout-option__desc, .stores-item__addr-text').length) return;
+    refreshAddressEllipsis();
+
+    if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(refreshAddressEllipsis);
+        document.querySelectorAll('.checkout-option__desc, .checkout-address__list, .checkout__main, .stores__list, .stores-item').forEach((el) => ro.observe(el));
+    } else {
+        $(window).on('resize.addressEllipsis', refreshAddressEllipsis);
+    }
+}
+
+function initAddressModal(lenis) {
+    const $modal = $('#addressModal');
+    const $list = $('.checkout-address__list');
+    if (!$modal.length || !$list.length) return;
+
+    const $form = $modal.find('.address-modal__form');
+    const $title = $modal.find('.address-modal__title');
+    const $submit = $modal.find('.address-modal__submit');
+    let editItem = null;
+    let addressSeq = $list.find('.checkout-address__item').length;
+
+    const optionLabel = ($select, value) => {
+        const $opt = $select.find(`option[value="${value}"]`);
+        return $opt.length ? $opt.text() : value;
+    };
+
+    const escapeHtml = (value) => $('<div>').text(value == null ? '' : String(value)).html();
+
+    const buildName = (province, ward) => {
+        const wardText = optionLabel($form.find('[name="ward"]'), ward);
+        const provinceText = optionLabel($form.find('[name="province"]'), province);
+        return `${wardText}, ${provinceText}`;
+    };
+
+    const buildDesc = (street, ward, province) => {
+        const wardText = optionLabel($form.find('[name="ward"]'), ward).toLowerCase();
+        const provinceText = optionLabel($form.find('[name="province"]'), province);
+        return `${street}, ${wardText}, ${provinceText}`;
+    };
+
+    const clearDefaultBadges = () => {
+        $list.find('.checkout-option__badge').remove();
+        $list.find('.checkout-address__item').attr('data-default', 'false');
+    };
+
+    const ensureBadge = ($item) => {
+        const $row = $item.find('.checkout-option__row');
+        if (!$row.find('.checkout-option__badge').length) {
+            $row.append('<span class="checkout-option__badge">Mặc định</span>');
+        }
+    };
+
+    const setDefault = ($item) => {
+        clearDefaultBadges();
+        $item.attr('data-default', 'true');
+        ensureBadge($item);
+        $item.find('.checkout-option__input').prop('checked', true);
+    };
+
+    const fillForm = (data) => {
+        $form.find('[name="province"]').val(data.province || '');
+        $form.find('[name="ward"]').val(data.ward || '');
+        $form.find('[name="street"]').val(data.street || '');
+        $form.find('[name="is_default"]').prop('checked', data.isDefault !== false);
+    };
+
+    const openModal = (mode, $item) => {
+        editItem = mode === 'edit' ? $item : null;
+        $form.find('[name="mode"]').val(mode);
+        $form.find('[name="edit_id"]').val(mode === 'edit' ? $item.find('.checkout-option__input').val() : '');
+
+        if (mode === 'edit') {
+            $title.text('Sửa địa chỉ nhận hàng');
+            $submit.text('Lưu địa chỉ');
+            fillForm({
+                province: $item.attr('data-province'),
+                ward: $item.attr('data-ward'),
+                street: $item.attr('data-street'),
+                isDefault: String($item.attr('data-default')) === 'true'
+            });
+        } else {
+            $title.text('Thêm địa chỉ nhận hàng');
+            $submit.text('Thêm địa chỉ');
+            $form[0].reset();
+            fillForm({ province: '', ward: '', street: '', isDefault: true });
+            $form.find('[name="province"]').val('');
+            $form.find('[name="ward"]').val('');
+        }
+
+        $modal.addClass('address-modal--open').attr('aria-hidden', false);
+        syncScrollLock(lenis);
+    };
+
+    const closeModal = () => {
+        editItem = null;
+        $modal.removeClass('address-modal--open').attr('aria-hidden', true);
+        syncScrollLock(lenis);
+    };
+
+    const renderItem = (data) => {
+        addressSeq += 1;
+        const id = `addr-${addressSeq}`;
+        const badge = data.isDefault ? '<span class="checkout-option__badge">Mặc định</span>' : '';
+        return $(`
+            <div class="checkout-option checkout-address__item d-flex align-items-center" data-province="${escapeHtml(data.province)}" data-ward="${escapeHtml(data.ward)}" data-street="${escapeHtml(data.street)}" data-name="${escapeHtml(data.name)}" data-default="${data.isDefault}">
+                <label class="checkout-option__pick d-flex align-items-center">
+                    <input class="checkout-option__input" type="radio" name="shipping_address" value="${id}" ${data.isDefault ? 'checked' : ''}>
+                    <span class="checkout-option__mark" aria-hidden="true"></span>
+                    <span class="checkout-option__content">
+                        <span class="checkout-option__row d-flex align-items-center flex-wrap">
+                            <span class="checkout-option__name">${escapeHtml(data.name)}</span>
+                            ${badge}
+                        </span>
+                        <span class="checkout-option__desc">${escapeHtml(data.desc)}</span>
+                    </span>
+                </label>
+                <div class="checkout-option__actions d-flex align-items-center">
+                    <a class="checkout-option__action checkout-option__action--edit" href="javascript:void(0)" role="button" data-address-edit aria-label="Sửa địa chỉ">
+                        <i class="fal fa-pen" aria-hidden="true"></i>
+                    </a>
+                    <span class="checkout-option__sep" aria-hidden="true"></span>
+                    <a class="checkout-option__action checkout-option__action--remove" href="javascript:void(0)" role="button" data-address-remove aria-label="Xóa địa chỉ">
+                        <i class="fal fa-trash-alt" aria-hidden="true"></i>
+                    </a>
+                </div>
+            </div>
+        `);
+    };
+
+    $(document).on('click', '[data-address-open]', (event) => {
+        event.preventDefault();
+        openModal('add');
+    });
+
+    $(document).on('click', '[data-address-edit]', (event) => {
+        event.preventDefault();
+        openModal('edit', $(event.currentTarget).closest('.checkout-address__item'));
+    });
+
+    $(document).on('click', '[data-address-remove]', (event) => {
+        event.preventDefault();
+        const $item = $(event.currentTarget).closest('.checkout-address__item');
+        const wasChecked = $item.find('.checkout-option__input').prop('checked');
+        const wasDefault = String($item.attr('data-default')) === 'true';
+        $item.remove();
+        const $first = $list.find('.checkout-address__item').first();
+        if ($first.length && (wasChecked || wasDefault)) setDefault($first);
+        refreshAddressEllipsis();
+    });
+
+    $(document).on('click', '[data-address-close]', (event) => {
+        event.preventDefault();
+        closeModal();
+    });
+
+    $(document).on('keydown', (event) => {
+        if (event.key === 'Escape' && $modal.hasClass('address-modal--open')) closeModal();
+    });
+
+    $form.on('submit', (event) => {
+        event.preventDefault();
+        const province = $form.find('[name="province"]').val();
+        const ward = $form.find('[name="ward"]').val();
+        const street = $.trim($form.find('[name="street"]').val());
+        const isDefault = $form.find('[name="is_default"]').prop('checked');
+        if (!province || !ward || !street) return;
+
+        const name = buildName(province, ward);
+        const desc = buildDesc(street, ward, province);
+        const mode = $form.find('[name="mode"]').val();
+
+        if (mode === 'edit' && editItem && editItem.length) {
+            editItem.attr({
+                'data-province': province,
+                'data-ward': ward,
+                'data-street': street,
+                'data-name': name
+            });
+            editItem.find('.checkout-option__name').text(name);
+            const $desc = editItem.find('.checkout-option__desc');
+            $desc.removeAttr('data-full').text(desc);
+            if (isDefault) setDefault(editItem);
+            else {
+                editItem.attr('data-default', 'false');
+                editItem.find('.checkout-option__badge').remove();
+                if (!$list.find('.checkout-address__item[data-default="true"]').length) {
+                    setDefault($list.find('.checkout-address__item').first());
+                }
+            }
+        } else {
+            if (isDefault) clearDefaultBadges();
+            const $item = renderItem({ province, ward, street, name, desc, isDefault });
+            $list.append($item);
+            if (isDefault) setDefault($item);
+        }
+
+        closeModal();
+        refreshAddressEllipsis();
+    });
+}
+
+function initOrderSuccess(lenis) {
+    const $modal = $('#orderSuccess');
+    if (!$modal.length) return;
+
+    const toggle = (open) => {
+        $modal.toggleClass('order-success--open', open).attr('aria-hidden', !open);
+        syncScrollLock(lenis);
+    };
+
+    $(document).on('submit', '.checkout__form', (event) => {
+        event.preventDefault();
+        if (!$('.checkout-summary__agree .cart-check__input').prop('checked')) return;
+        toggle(true);
+    });
+
+    $(document).on('click', '[data-order-success-close]', (event) => {
+        event.preventDefault();
+        toggle(false);
+    });
+
+    $(document).on('keydown', (event) => {
+        if (event.key === 'Escape' && $modal.hasClass('order-success--open')) toggle(false);
+    });
 }
 
 function initMegamenu(lenis) {
@@ -597,6 +880,117 @@ function initProducts(scrollStep) {
     $scroll.on('click', () => scrollStep(1));
 }
 
+function initCatalog() {
+    const $catalog = $('.catalog');
+    if (!$catalog.length) return;
+
+    const $statusChips = $catalog.find('[data-filter="status"]');
+    const $priceChips = $catalog.find('[data-price-min]');
+    const $range = $catalog.find('[data-range]');
+    const $track = $range.find('.catalog-range__track');
+    const $min = $range.find('[data-range-min]');
+    const $max = $range.find('[data-range-max]');
+    const $value = $range.find('[data-range-value]');
+    const $reset = $('#catalogReset');
+    const $rangeInputs = $min.add($max);
+    const rangeMin = Number($min.attr('min'));
+    const rangeMax = Number($min.attr('max'));
+
+    const syncRange = () => {
+        const min = Number($min.val());
+        const max = Number($max.val());
+        $value.text(`$${min} - $${max}`);
+        $priceChips.removeClass('catalog-chip--active');
+        $priceChips.filter(`[data-price-min="${min}"][data-price-max="${max}"]`).addClass('catalog-chip--active');
+    };
+
+    const raiseRange = ($input) => {
+        $rangeInputs.removeClass('is-top');
+        $input.addClass('is-top');
+    };
+
+    const valueFromX = (clientX) => {
+        const rect = $track[0].getBoundingClientRect();
+        const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+        return Math.round(rangeMin + ratio * (rangeMax - rangeMin));
+    };
+
+    const nearerRange = (clientX) => {
+        const value = valueFromX(clientX);
+        return Math.abs(value - Number($min.val())) <= Math.abs(value - Number($max.val())) ? $min : $max;
+    };
+
+    $statusChips.on('click', function (event) {
+        event.preventDefault();
+        $statusChips.removeClass('catalog-chip--active');
+        $(this).addClass('catalog-chip--active');
+    });
+
+    $priceChips.on('click', function (event) {
+        event.preventDefault();
+        $min.val($(this).data('price-min'));
+        $max.val($(this).data('price-max'));
+        syncRange();
+    });
+
+    $track.on('pointerdown', function (event) {
+        event.preventDefault();
+        const startX = event.clientX;
+        let $target = Number($min.val()) === Number($max.val())
+            ? null
+            : nearerRange(startX);
+
+        if ($target) raiseRange($target);
+        this.setPointerCapture(event.pointerId);
+
+        const apply = (clientX) => {
+            if (!$target) {
+                if (clientX === startX) return;
+                $target = clientX > startX ? $max : $min;
+                raiseRange($target);
+            }
+
+            let value = valueFromX(clientX);
+            if ($target.is($min)) {
+                value = Math.min(value, Number($max.val()));
+                $min.val(value);
+            } else {
+                value = Math.max(value, Number($min.val()));
+                $max.val(value);
+            }
+            syncRange();
+        };
+
+        apply(startX);
+
+        const onMove = (moveEvent) => apply(moveEvent.clientX);
+        const onUp = () => {
+            $track.off('pointermove', onMove);
+            $track.off('pointerup pointercancel', onUp);
+        };
+
+        $track.on('pointermove', onMove);
+        $track.on('pointerup pointercancel', onUp);
+    });
+
+    raiseRange($max);
+
+    $reset.on('click', (event) => {
+        event.preventDefault();
+        $statusChips.removeClass('catalog-chip--active');
+        $priceChips.removeClass('catalog-chip--active');
+        $min.val(rangeMin);
+        $max.val(rangeMax);
+        $value.text('');
+        $catalog.find('.catalog-check__input').prop('checked', false);
+        $catalog.find('.catalog__select').prop('selectedIndex', -1);
+        $catalog.find('.catalog__input').val('');
+        raiseRange($max);
+    });
+
+    syncRange();
+}
+
 function initLine() {
     gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
         $('.line').each((_, section) => {
@@ -637,6 +1031,69 @@ function initLab() {
                 invalidateOnRefresh: true
             }
         }).from($cta, { y: 24, autoAlpha: 0, duration: ANIMATION_DURATION, ease: ANIMATION_EASE });
+    });
+}
+
+function initPolicy() {
+    const $policy = $('.policy');
+    if (!$policy.length) return;
+
+    const $tabs = $policy.find('[data-toggle="tab"]');
+    if (!$tabs.length) return;
+
+    const showHash = (hash) => {
+        const $tab = $tabs.filter(`[href="${hash}"]`);
+        if ($tab.length) $tab.tab('show');
+    };
+
+    if (window.location.hash) showHash(window.location.hash);
+
+    $tabs.on('shown.bs.tab', function (event) {
+        history.replaceState(null, '', $(event.target).attr('href'));
+    });
+
+    $(window).on('hashchange', () => {
+        showHash(window.location.hash || '#hop-tac');
+    });
+}
+
+function initArticle(lenis) {
+    const $article = $('.article');
+    if (!$article.length) return;
+
+    const $links = $article.find('.article-toc__link');
+    const $heads = $article.find('.article-body__heading');
+    const headerOffset = -remToPx(8.333);
+
+    $links.on('click', function (event) {
+        const href = $(this).attr('href');
+        if (!href || href.charAt(0) !== '#') return;
+        const target = document.querySelector(href);
+        if (!target) return;
+        event.preventDefault();
+        $links.removeClass('article-toc__link--active');
+        $(this).addClass('article-toc__link--active');
+        lenis.scrollTo(target, { offset: headerOffset });
+    });
+
+    if (!$heads.length || !$links.length) return;
+
+    $heads.each(function () {
+        const id = this.id;
+        if (!id) return;
+        ScrollTrigger.create({
+            trigger: this,
+            start: 'top center',
+            end: 'bottom center',
+            onEnter: () => {
+                $links.removeClass('article-toc__link--active');
+                $links.filter(`[href="#${id}"]`).addClass('article-toc__link--active');
+            },
+            onEnterBack: () => {
+                $links.removeClass('article-toc__link--active');
+                $links.filter(`[href="#${id}"]`).addClass('article-toc__link--active');
+            }
+        });
     });
 }
 
@@ -735,6 +1192,11 @@ function getSectionStart(section) {
 }
 
 function initSectionScroll(lenis) {
+    const noop = () => {};
+    noop.isMoving = () => false;
+    noop.settle = () => {};
+    if (!document.documentElement.classList.contains('page-home')) return noop;
+
     let locked = false;
     let wheelArmedAt = 0;
     let usingTrackpad = false;
@@ -961,9 +1423,34 @@ function initGrowth() {
     $(window).on('resize', placeBar);
 }
 
+function initStores() {
+    const $stores = $('.stores');
+    if (!$stores.length) return;
+
+    const $frame = $stores.find('.stores__frame');
+
+    $stores.on('click', '[data-stores-gmap]', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        const gmap = $(this).closest('.stores-item').attr('data-gmap');
+        if (gmap) window.open(gmap, '_blank', 'noopener,noreferrer');
+    });
+
+    $stores.on('shown.bs.tab', '.stores-item', function (event) {
+        const $item = $(event.target).closest('.stores-item');
+        const embed = $item.attr('data-embed');
+        if (embed && $frame.attr('src') !== embed) {
+            $frame.attr('src', embed);
+        }
+        $stores.find('#store-map').attr('aria-labelledby', $item.attr('id'));
+        refreshAddressEllipsis();
+    });
+}
+
 function initLogos() {
     const $track = $('.logos__track');
-    if (!$track.length) return;
+    if (!$track.length || $track.data('logosReady')) return;
+    $track.data('logosReady', true);
 
     const track = $track[0];
     $track.children().clone().attr('aria-hidden', 'true').appendTo($track);
@@ -975,6 +1462,7 @@ function initLogos() {
         const play = () => {
             if (tween) tween.kill();
             const distance = track.scrollWidth / 2;
+            if (!distance) return;
             const shift = remToPx(LOGO_SHIFT);
             tween = gsap.fromTo(track, { x: -shift }, {
                 x: -(shift + distance),
@@ -990,9 +1478,11 @@ function initLogos() {
         };
 
         play();
+        $track.find('img').on('load', onResize);
         window.addEventListener('resize', onResize);
         return () => {
             clearTimeout(timer);
+            $track.find('img').off('load', onResize);
             window.removeEventListener('resize', onResize);
             if (tween) tween.kill();
         };
@@ -1125,6 +1615,88 @@ function initScenes(lenis) {
     });
 }
 
+function initPdp() {
+    const $pdp = $('.pdp');
+    if (!$pdp.length) return;
+
+    const formatQty = (value) => String(value).padStart(2, '0');
+    const $bar = $('.pdp-sticky');
+    const $html = $(document.documentElement);
+
+    $(document).on('click', '[data-pdp-step]', function (event) {
+        event.preventDefault();
+        const next = Math.max(1, (Number($('[data-pdp-value]').first().text()) || 1) + Number($(this).data('pdp-step')));
+        $('[data-pdp-value]').text(formatQty(next));
+    });
+
+    if (!$bar.length) return;
+
+    const setSticky = (on) => {
+        $bar.toggleClass('pdp-sticky--visible', on);
+        $html.toggleClass('page-pdp--sticky', on);
+    };
+
+    ScrollTrigger.create({
+        trigger: $pdp[0],
+        start: 'bottom top',
+        onEnter: () => setSticky(true),
+        onLeaveBack: () => setSticky(false)
+    });
+
+    const $stars = $('[data-review-stars]');
+    const $rating = $('[data-review-rating]');
+    $stars.on('click', '[data-star]', function (event) {
+        event.preventDefault();
+        const value = Number($(this).data('star'));
+        $rating.val(value);
+        $stars.find('[data-star]').each(function () {
+            $(this).toggleClass('is-on', Number($(this).data('star')) <= value);
+        });
+    });
+
+    $(document).on('submit', '.pdp-reviews__form', (event) => event.preventDefault());
+}
+
+function initOtherLines() {
+    const $section = $('.other-lines');
+    if (!$section.length) return;
+
+    const $track = $section.find('.other-lines__track');
+    const $prev = $section.find('.journey__nav-btn--prev');
+    const $next = $section.find('.journey__nav-btn--next');
+
+    const syncNav = (event) => {
+        const index = event.item.index;
+        const visible = event.page.size;
+        const total = event.item.count;
+        $prev.toggleClass('is-disabled', index <= 0);
+        $next.toggleClass('is-disabled', index + visible >= total);
+    };
+
+    $track.owlCarousel({
+        items: 4,
+        margin: remToPx(1.667),
+        loop: false,
+        nav: false,
+        dots: false,
+        mouseDrag: true,
+        touchDrag: true,
+        smartSpeed: 450,
+        responsive: {
+            0: { items: 1 },
+            576: { items: 2 },
+            992: { items: 3 },
+            1200: { items: 4 }
+        },
+        onInitialized: syncNav,
+        onChanged: syncNav,
+        onResized: () => ScrollTrigger.refresh()
+    });
+
+    $prev.on('click', () => $track.trigger('prev.owl.carousel'));
+    $next.on('click', () => $track.trigger('next.owl.carousel'));
+}
+
 function initDirection() {
     const $rows = $('.direction__row');
     if (!$rows.length) return;
@@ -1161,27 +1733,45 @@ function initDirection() {
 }
 
 $(function () {
-    $(document).on('submit', '.search-drawer__form, .footer__form', (event) => event.preventDefault());
+    $(document).on('submit', '.search-drawer__form, .footer__form, .checkout__form, .address-modal__form', (event) => event.preventDefault());
     gsap.registerPlugin(ScrollTrigger);
     const lenis = initLenis();
+    const isHome = document.documentElement.classList.contains('page-home');
     initHeader(lenis);
     initSearch();
+    initSearchResult();
     initCart(lenis);
     initMegamenu(lenis);
-    initFormula();
-    const scrollStep = initSectionScroll(lenis);
-    initBanner(scrollStep);
-    initProducts(scrollStep);
-    initLine();
-    initLab();
-    initJourney();
-    initNews();
-    initOrigin();
-    initDirection();
-    initGrowth();
+    initAddressModal(lenis);
+    initAddressEllipsis();
+    initOrderSuccess(lenis);
+    initCatalog();
+    initPdp();
+    initOtherLines();
+    initArticle(lenis);
+    initPolicy();
     initLogos();
-    initVoices();
-    initScenes(lenis);
+    initStores();
+
+    let scrollStep = () => {};
+    scrollStep.isMoving = () => false;
+    scrollStep.settle = () => {};
+
+    if (isHome) {
+        initFormula();
+        scrollStep = initSectionScroll(lenis);
+        initBanner(scrollStep);
+        initProducts(scrollStep);
+        initLine();
+        initLab();
+        initJourney();
+        initNews();
+        initOrigin();
+        initDirection();
+        initGrowth();
+        initVoices();
+        initScenes(lenis);
+    }
 
     let refreshTimer;
     const refreshScroll = () => {
@@ -1192,12 +1782,12 @@ $(function () {
                 return;
             }
             ScrollTrigger.refresh();
-            scrollStep.settle();
+            if (isHome) scrollStep.settle();
         }, 200);
     };
     $(window).on('load', () => {
         ScrollTrigger.refresh();
-        scrollStep.settle();
+        if (isHome) scrollStep.settle();
     });
     $('main img, main video').on('load', refreshScroll);
     ScrollTrigger.refresh();
