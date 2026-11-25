@@ -772,35 +772,16 @@ function initSectionScroll(lenis) {
         );
     };
 
-    const productsPin = () => ScrollTrigger.getAll().find((trigger) => (
-        trigger.pin && trigger.trigger && trigger.trigger.classList.contains('products')
-    ));
-
-    const inProducts = (y, pin) => Boolean(
-        pin
-        && y >= pin.start - SECTION_SNAP_GAP
-        && y <= pin.end + SECTION_SNAP_GAP
-    );
-
-    const goTo = (target, direction) => {
-        const pin = productsPin();
-        const onProducts = inProducts(lenis.scroll, pin);
-        const toProducts = inProducts(target, pin);
-        const soften = direction < 0 && toProducts;
-        const leavingProducts = direction > 0 && onProducts && !toProducts;
+    const goTo = (target) => {
         const destination = target;
-        const duration = soften
-            ? Math.min(STEP_DURATION_MAX, Math.max(3.6, stepDuration(lenis.scroll, destination)))
-            : leavingProducts
-                ? Math.min(STEP_DURATION_MAX, Math.max(2.4, stepDuration(lenis.scroll, destination)))
-                : stepDuration(lenis.scroll, destination);
+        const duration = stepDuration(lenis.scroll, destination);
         const state = { y: lenis.scroll };
         lenis.stop();
         gsap.killTweensOf(state);
         gsap.to(state, {
             y: destination,
             duration,
-            ease: soften ? 'sine.inOut' : STEP_EASE,
+            ease: STEP_EASE,
             overwrite: true,
             onUpdate: () => {
                 lenis.setScroll(state.y);
@@ -839,7 +820,7 @@ function initSectionScroll(lenis) {
 
         locked = true;
         clearTimeout(failSafeTimer);
-        goTo(target, direction);
+        goTo(target);
     };
 
     scrollStep.isMoving = () => locked;
