@@ -16,10 +16,10 @@ const SCROLL_KEYS = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1
 const FORMULA_BOTTLE_SHIFT = { x: -26.75, y: -3.264 };
 const FORMULA_LIST_OFFSET = 19.028;
 const FORMULA_ITEM_GAP = 8;
-const PRODUCTS_PIN_SCREENS = 2;
+const PRODUCTS_PIN_SCREENS = 1.35;
 const PIN_EXIT_SCREENS = 0.25;
-const PRODUCTS_GRID_COLS = 16;
-const PRODUCTS_GRID_ROWS = 10;
+const PRODUCTS_GRID_COLS = 12;
+const PRODUCTS_GRID_ROWS = 8;
 const DIRECTION_ENTER = 4;
 const LOGO_SHIFT = 13.75;
 const LOGO_SPEED = 80;
@@ -778,17 +778,32 @@ function initProducts(scrollStep) {
     const $bar = $reveal.find('.line__bar');
     const $spots = $reveal.find('.line__spot');
     const $scroll = $products.find('.products__scroll');
+    const introEls = [$titleMain[0], $titleMuted[0], $scroll[0], $lines[0]].filter(Boolean);
 
     gsap.matchMedia().add(`${DESKTOP_QUERY} and (prefers-reduced-motion: no-preference)`, () => {
         const cells = buildProductsGrid($coil);
 
         gsap.set($bar, { y: 32, autoAlpha: 0 });
         gsap.set($spots, { y: 20, autoAlpha: 0 });
-        gsap.set([$titleMain, $titleMuted, $scroll, $lines], { force3D: true });
+        gsap.set(introEls, { force3D: true });
 
         let enterTl;
-        const playEnter = () => enterTl && enterTl.restart();
-        const resetEnter = () => enterTl && enterTl.pause(0);
+        let entered = false;
+        const playEnter = () => {
+            if (!enterTl || entered) return;
+            entered = true;
+            enterTl.restart();
+        };
+        const resetEnter = () => {
+            entered = false;
+            if (enterTl) enterTl.pause(0);
+        };
+        const finishEnter = () => {
+            if (!enterTl) return;
+            entered = true;
+            if (enterTl.isActive()) enterTl.progress(1);
+            else if (enterTl.progress() < 1) enterTl.progress(1);
+        };
 
         const tl = gsap.timeline({
             defaults: { ease: 'none', force3D: true },
@@ -801,38 +816,35 @@ function initProducts(scrollStep) {
                 anticipatePin: 0,
                 invalidateOnRefresh: true,
                 refreshPriority: 1,
-                onEnterBack: () => {
-                    if (!enterTl) return;
-                    if (tl.scrollTrigger.progress < 0.05) playEnter();
-                    else enterTl.progress(1);
+                onUpdate: (self) => {
+                    if (self.progress > 0.02) finishEnter();
                 }
             }
         });
 
         tl.addLabel('intro')
-            .to({}, { duration: 0.8 })
-            .fromTo($scroll, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, duration: 0.4 })
-            .fromTo($titleMain, { xPercent: 0, autoAlpha: 1 }, { xPercent: -45, autoAlpha: 0, duration: 1 }, '<')
-            .fromTo($titleMuted, { xPercent: 0, autoAlpha: 1 }, { xPercent: 45, autoAlpha: 0, duration: 1 }, '<')
-            .fromTo($lines, { autoAlpha: 1 }, { autoAlpha: 0, duration: 1 }, '<')
+            .fromTo($scroll, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: 0, duration: 0.35 }, 0)
+            .fromTo($titleMain, { xPercent: 0, autoAlpha: 1 }, { xPercent: -45, autoAlpha: 0, duration: 0.85 }, 0)
+            .fromTo($titleMuted, { xPercent: 0, autoAlpha: 1 }, { xPercent: 45, autoAlpha: 0, duration: 0.85 }, 0)
+            .fromTo($lines, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.85 }, 0)
             .to(cells, {
                 autoAlpha: 0,
                 scale: 0.72,
-                duration: 0.35,
+                duration: 0.3,
                 stagger: {
-                    amount: 0.9,
+                    amount: 0.45,
                     grid: [PRODUCTS_GRID_ROWS, PRODUCTS_GRID_COLS],
                     from: 'center',
                     axis: null
                 }
-            }, '<0.2')
-            .to($spots, { y: 0, autoAlpha: 1, duration: 0.8, ease: 'power2.out', stagger: 0.05 }, '<0.35')
-            .to($bar, { y: 0, autoAlpha: 1, duration: 0.9, ease: 'power2.out' }, '<0.1')
+            }, 0.12)
+            .to($spots, { y: 0, autoAlpha: 1, duration: 0.55, ease: 'power2.out', stagger: 0.04 }, 0.28)
+            .to($bar, { y: 0, autoAlpha: 1, duration: 0.6, ease: 'power2.out' }, 0.32)
             .addLabel('reveal')
             .to({ value: 0 }, { value: 1, duration: PIN_EXIT_SCREENS })
             .addLabel('exit');
 
-        enterTl = gsap.timeline({ paused: true })
+        enterTl = gsap.timeline({ paused: true, defaults: { overwrite: 'auto' } })
             .fromTo($titleMain, { xPercent: -45, autoAlpha: 0 }, {
                 xPercent: 0,
                 autoAlpha: 1,
@@ -859,11 +871,11 @@ function initProducts(scrollStep) {
 
         enterTl.progress(0);
 
+        // shortcut: only enter once from above; scrub owns titles on reverse
         ScrollTrigger.create({
             trigger: $products[0],
             start: 'top 80%',
             onEnter: playEnter,
-            onEnterBack: playEnter,
             onLeaveBack: resetEnter
         });
 
