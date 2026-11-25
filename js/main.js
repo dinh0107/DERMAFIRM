@@ -13,7 +13,6 @@ const WHEEL_NOISE_DELTA = 2;
 const SWIPE_THRESHOLD = 40;
 const DESKTOP_QUERY = '(min-width: 992px)';
 const SCROLL_KEYS = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 };
-const FORMULA_TITLE_SHIFT = -16.944;
 const FORMULA_BOTTLE_SHIFT = { x: -26.75, y: -3.264 };
 const FORMULA_LIST_OFFSET = 19.028;
 const FORMULA_ITEM_GAP = 8;
@@ -21,6 +20,12 @@ const PRODUCTS_PIN_SCREENS = 2;
 const PIN_EXIT_SCREENS = 0.25;
 const PRODUCTS_GRID_COLS = 16;
 const PRODUCTS_GRID_ROWS = 10;
+const DIRECTION_ENTER = 4;
+const LOGO_SHIFT = 13.75;
+const LOGO_SPEED = 80;
+const VOICE_SPEED = 50;
+const MEGAMENU_LEAVE_MS = 400;
+const MEGAMENU_AIM_MS = 480;
 
 const remToPx = (rem) => rem * parseFloat(getComputedStyle(document.documentElement).fontSize);
 
@@ -33,8 +38,9 @@ function initLenis() {
 }
 
 function initHeader(lenis) {
+    const lockHeader = $('.partners, .press').length > 0;
     const syncScrolled = () => {
-        $('.header').toggleClass('header--scrolled', lenis.scroll > HEADER_SCROLL_OFFSET);
+        $('.header').toggleClass('header--scrolled', lockHeader || lenis.scroll > HEADER_SCROLL_OFFSET);
     };
 
     lenis.on('scroll', syncScrolled);
@@ -96,6 +102,22 @@ function initSearch() {
     });
 }
 
+function syncScrollLock(lenis) {
+    const root = document.documentElement;
+    const locked = $('#cartDrawer').hasClass('cart-drawer--open') || $('#megamenu').hasClass('megamenu--open');
+    const home = root.classList.contains('page-home');
+    if (locked && !home && !root.classList.contains('is-scroll-locked')) {
+        root.style.setProperty('--scroll-lock', `${window.innerWidth - root.clientWidth}px`);
+        root.classList.add('is-scroll-locked');
+    }
+    if (locked) lenis.stop();
+    else lenis.start();
+    if (!locked && !home) {
+        root.classList.remove('is-scroll-locked');
+        root.style.removeProperty('--scroll-lock');
+    }
+}
+
 function initCart(lenis) {
     const formatMoney = (value) => `${value.toLocaleString('vi-VN')}VNĐ`;
     const formatQty = (value) => String(value).padStart(2, '0');
@@ -125,11 +147,7 @@ function initCart(lenis) {
     const toggleCart = (open) => {
         const $drawer = $('#cartDrawer');
         $drawer.toggleClass('cart-drawer--open', open).attr('aria-hidden', !open);
-        if (open) {
-            lenis.stop();
-        } else {
-            lenis.start();
-        }
+        syncScrollLock(lenis);
     };
 
     $(document).on('click', '#cartToggle', () => toggleCart(true));
@@ -174,6 +192,9 @@ function initMegamenu(lenis) {
     let previewToken = 0;
     let defaultSrc = '';
     let preloaded = false;
+    let leaveTimer = 0;
+    let aimTimer = 0;
+    let $activeItem = $();
 
     const setPreview = (src) => {
         const $preview = $('#menuPreview');
@@ -194,16 +215,62 @@ function initMegamenu(lenis) {
         });
     };
 
+    const itemPreview = ($item) => (
+        $item.children('[data-img]').data('img')
+        || $item.find('.megamenu__sub [data-img]').first().data('img')
+        || defaultSrc
+    );
+
+    const clearTimers = () => {
+        window.clearTimeout(leaveTimer);
+        window.clearTimeout(aimTimer);
+    };
+
+    const clearActive = () => {
+        clearTimers();
+        if (!$activeItem.length) return;
+        $activeItem.removeClass('megamenu__item--active');
+        $activeItem = $();
+        $('#megamenu .megamenu__list').removeClass('is-armed');
+        setPreview(defaultSrc);
+    };
+
+    const activateItem = ($item) => {
+        clearTimers();
+        if ($activeItem[0] === $item[0]) return;
+        $activeItem.removeClass('megamenu__item--active');
+        $activeItem = $item.addClass('megamenu__item--active');
+        $('#megamenu .megamenu__list').addClass('is-armed');
+        setPreview(itemPreview($item));
+    };
+
+    const scheduleActivate = ($item) => {
+        window.clearTimeout(leaveTimer);
+        if ($activeItem[0] === $item[0]) {
+            window.clearTimeout(aimTimer);
+            return;
+        }
+        if (!$activeItem.length) {
+            activateItem($item);
+            return;
+        }
+        window.clearTimeout(aimTimer);
+        aimTimer = window.setTimeout(() => activateItem($item), MEGAMENU_AIM_MS);
+    };
+
+    const scheduleClear = () => {
+        clearTimers();
+        leaveTimer = window.setTimeout(clearActive, MEGAMENU_LEAVE_MS);
+    };
+
     const toggleMenu = (open) => {
         const $menu = $('#megamenu');
         if (!$menu.length) return;
+        clearTimers();
+        if (!open) clearActive();
         $menu.toggleClass('megamenu--open', open).attr('aria-hidden', !open);
-        if (open) {
-            lenis.stop();
-        } else {
-            lenis.start();
-            setPreview(defaultSrc);
-        }
+        if (!open) setPreview(defaultSrc);
+        syncScrollLock(lenis);
     };
 
     $(document).on('header:ready', () => {
@@ -222,30 +289,54 @@ function initMegamenu(lenis) {
         if (event.key === 'Escape') toggleMenu(false);
     });
 
-    $(document).on('mouseenter', '#megamenu [data-img]', function () {
+    $(document).on('mouseenter', '#megamenu', () => {
+        window.clearTimeout(leaveTimer);
+    });
+    $(document).on('mouseleave', '#megamenu', scheduleClear);
+    $(document).on('mouseenter', '#megamenu .megamenu__aside', () => {
+        window.clearTimeout(aimTimer);
+        window.clearTimeout(leaveTimer);
+    });
+    $(document).on('mouseenter', '#megamenu .megamenu__item', function () {
+        scheduleActivate($(this));
+    });
+    $(document).on('mouseenter', '#megamenu .megamenu__sub', () => {
+        window.clearTimeout(aimTimer);
+        window.clearTimeout(leaveTimer);
+    });
+    $(document).on('mouseenter', '#megamenu .megamenu__sub [data-img]', function () {
         setPreview($(this).data('img'));
     });
-    $(document).on('mouseleave', '#megamenu .megamenu__list', () => setPreview(defaultSrc));
 }
 
 function initBanner(scrollStep) {
     const $banner = $('.banner');
-    const $title = $banner.find('.banner__title');
+    if (!$banner.length) return;
+    const $lines = $banner.find('.banner__line');
     const $scroll = $banner.find('.banner__scroll');
 
     gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
         const tl = gsap.timeline({ paused: true })
-            .from($title, { y: 24, autoAlpha: 0, duration: ANIMATION_DURATION, ease: ANIMATION_EASE })
+            .fromTo($lines, {
+                xPercent: (index) => (index % 2 === 0 ? -45 : 45),
+                autoAlpha: 0
+            }, {
+                xPercent: 0,
+                autoAlpha: 1,
+                duration: ANIMATION_DURATION,
+                ease: ANIMATION_EASE,
+                stagger: 0.08
+            })
             .from($scroll, { yPercent: -50, autoAlpha: 0, duration: ANIMATION_DURATION, ease: ANIMATION_EASE }, '-=0.4')
             .to($scroll.find('i'), { yPercent: 15, duration: ANIMATION_DURATION, ease: 'sine.inOut', repeat: -1, yoyo: true });
 
         ScrollTrigger.create({
             trigger: $banner[0],
-            start: 'top center',
-            end: 'bottom center',
+            start: 'top 80%',
             onEnter: () => tl.play(),
             onEnterBack: () => tl.play()
         });
+        tl.play();
     });
 
     $scroll.on('click', () => scrollStep(1));
@@ -253,6 +344,7 @@ function initBanner(scrollStep) {
 
 function initFormula() {
     const $formula = $('.formula');
+    if (!$formula.length) return;
     const $list = $formula.find('.formula__list');
     const $items = $formula.find('.formula__item');
 
@@ -325,8 +417,16 @@ function initFormula() {
             }
         });
 
+        const titleExitY = () => {
+            const title = $formula.find('.formula__title')[0];
+            const currentY = Number(gsap.getProperty(title, 'y')) || 0;
+            const naturalTop = title.getBoundingClientRect().top - currentY
+                - $formula[0].getBoundingClientRect().top;
+            return -(naturalTop + title.offsetHeight + remToPx(1));
+        };
+
         tl.addLabel('intro')
-            .to($formula.find('.formula__title'), { y: () => remToPx(FORMULA_TITLE_SHIFT) })
+            .to($formula.find('.formula__title'), { y: titleExitY, autoAlpha: 0 })
             .to($formula.find('.formula__bottle'), {
                 x: () => remToPx(FORMULA_BOTTLE_SHIFT.x),
                 y: () => remToPx(FORMULA_BOTTLE_SHIFT.y)
@@ -348,6 +448,7 @@ function initFormula() {
         return () => {
             $formula.removeData('scrollPoints');
             gsap.set(nodes, { clearProps: 'transform,opacity' });
+            gsap.set($formula.find('.formula__title'), { clearProps: 'transform,opacity,visibility' });
         };
     });
 }
@@ -384,6 +485,7 @@ function buildProductsGrid($coil) {
 
 function initProducts(scrollStep) {
     const $products = $('.products');
+    if (!$products.length) return;
     const $intro = $products.find('.products__intro');
     const $titleMain = $products.find('.products__title-main');
     const $titleMuted = $products.find('.products__title-muted');
@@ -399,7 +501,11 @@ function initProducts(scrollStep) {
 
         gsap.set($bar, { y: 32, autoAlpha: 0 });
         gsap.set($spots, { y: 20, autoAlpha: 0 });
-        gsap.set([$titleMain, $titleMuted, $scroll], { force3D: true });
+        gsap.set([$titleMain, $titleMuted, $scroll, $lines], { force3D: true });
+
+        let enterTl;
+        const playEnter = () => enterTl && enterTl.restart();
+        const resetEnter = () => enterTl && enterTl.pause(0);
 
         const tl = gsap.timeline({
             defaults: { ease: 'none', force3D: true },
@@ -411,19 +517,21 @@ function initProducts(scrollStep) {
                 scrub: true,
                 anticipatePin: 0,
                 invalidateOnRefresh: true,
-                refreshPriority: 1
+                refreshPriority: 1,
+                onEnterBack: () => {
+                    if (!enterTl) return;
+                    if (tl.scrollTrigger.progress < 0.05) playEnter();
+                    else enterTl.progress(1);
+                }
             }
         });
 
-        tl.from($titleMain, { y: 24, autoAlpha: 0, duration: 0.35 }, 0)
-            .from($titleMuted, { y: 24, autoAlpha: 0, duration: 0.35 }, 0.04)
-            .from($scroll, { y: 12, autoAlpha: 0, duration: 0.3 }, 0.06)
-            .from($lines, { autoAlpha: 0, duration: 0.35 }, 0)
-            .addLabel('intro')
-            .to($scroll, { autoAlpha: 0, duration: 0.4 })
-            .to($titleMain, { xPercent: -45, autoAlpha: 0, duration: 1 })
-            .to($titleMuted, { xPercent: 45, autoAlpha: 0, duration: 1 }, '<')
-            .to($lines, { autoAlpha: 0, duration: 1 }, '<')
+        tl.addLabel('intro')
+            .to({}, { duration: 0.8 })
+            .fromTo($scroll, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, duration: 0.4 })
+            .fromTo($titleMain, { xPercent: 0, autoAlpha: 1 }, { xPercent: -45, autoAlpha: 0, duration: 1 }, '<')
+            .fromTo($titleMuted, { xPercent: 0, autoAlpha: 1 }, { xPercent: 45, autoAlpha: 0, duration: 1 }, '<')
+            .fromTo($lines, { autoAlpha: 1 }, { autoAlpha: 0, duration: 1 }, '<')
             .to(cells, {
                 autoAlpha: 0,
                 scale: 0.72,
@@ -440,6 +548,41 @@ function initProducts(scrollStep) {
             .addLabel('reveal')
             .to({ value: 0 }, { value: 1, duration: PIN_EXIT_SCREENS })
             .addLabel('exit');
+
+        enterTl = gsap.timeline({ paused: true })
+            .fromTo($titleMain, { xPercent: -45, autoAlpha: 0 }, {
+                xPercent: 0,
+                autoAlpha: 1,
+                duration: ANIMATION_DURATION,
+                ease: ANIMATION_EASE
+            }, 0)
+            .fromTo($titleMuted, { xPercent: 45, autoAlpha: 0 }, {
+                xPercent: 0,
+                autoAlpha: 1,
+                duration: ANIMATION_DURATION,
+                ease: ANIMATION_EASE
+            }, 0.08)
+            .fromTo($scroll, { y: 12, autoAlpha: 0 }, {
+                y: 0,
+                autoAlpha: 1,
+                duration: ANIMATION_DURATION,
+                ease: ANIMATION_EASE
+            }, 0.12)
+            .fromTo($lines, { autoAlpha: 0 }, {
+                autoAlpha: 1,
+                duration: ANIMATION_DURATION,
+                ease: ANIMATION_EASE
+            }, 0);
+
+        enterTl.progress(0);
+
+        ScrollTrigger.create({
+            trigger: $products[0],
+            start: 'top 80%',
+            onEnter: playEnter,
+            onEnterBack: playEnter,
+            onLeaveBack: resetEnter
+        });
 
         $products.data('scrollPoints', () => (
             ['intro', 'reveal'].map((label) => tl.scrollTrigger.labelToScroll(label))
@@ -483,6 +626,7 @@ function initLine() {
 
 function initLab() {
     const $cta = $('.lab__cta');
+    if (!$cta.length) return;
 
     gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
         gsap.timeline({
@@ -498,6 +642,7 @@ function initLab() {
 
 function initNews() {
     const $news = $('.news');
+    if (!$news.length) return;
     const $head = $news.find('.news__head');
     const $feature = $news.find('.news-feature');
     const $items = $news.find('.news-item');
@@ -525,6 +670,7 @@ function initNews() {
 
 function initJourney() {
     const $journey = $('.journey');
+    if (!$journey.length) return;
     const $track = $journey.find('.journey__track');
     const $prev = $journey.find('.journey__nav-btn--prev');
     const $next = $journey.find('.journey__nav-btn--next');
@@ -679,7 +825,7 @@ function initSectionScroll(lenis) {
     };
 
     const scrollStep = (direction) => {
-        if (locked) return;
+        if (!sections.length || locked) return;
         const points = getPoints();
         if (!points.length) return;
 
@@ -699,7 +845,7 @@ function initSectionScroll(lenis) {
     scrollStep.isMoving = () => locked;
 
     scrollStep.settle = () => {
-        if (locked || !window.matchMedia(DESKTOP_QUERY).matches) return;
+        if (!sections.length || locked || !window.matchMedia(DESKTOP_QUERY).matches) return;
         const points = getPoints();
         if (!points.length) return;
         const current = window.scrollY;
@@ -745,6 +891,7 @@ function initSectionScroll(lenis) {
     };
 
     gsap.matchMedia().add(DESKTOP_QUERY, () => {
+        if (!sections.length) return;
         lenis.options.smoothWheel = false;
         window.addEventListener('wheel', onWheel, { passive: false });
         window.addEventListener('touchstart', onTouchStart, { passive: true });
@@ -766,6 +913,272 @@ function initSectionScroll(lenis) {
     return scrollStep;
 }
 
+function initOrigin() {
+    const $quote = $('.origin__quote');
+    if (!$quote.length) return;
+
+    const quote = $quote[0];
+    const words = quote.textContent.trim().split(/\s+/);
+    $quote.empty();
+    words.forEach((word, index) => {
+        if (index) $quote.append(document.createTextNode(' '));
+        $quote.append($('<span>', { class: 'origin__word', text: word }));
+    });
+
+    const $words = $quote.find('.origin__word');
+    const rootStyle = getComputedStyle(document.documentElement);
+    const faint = rootStyle.getPropertyValue('--text-ink-faint').trim();
+    const ink = rootStyle.getPropertyValue('--text-ink').trim();
+    const motion = gsap.matchMedia();
+
+    motion.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.set($words, { color: faint });
+        gsap.to($words, {
+            color: ink,
+            ease: 'none',
+            stagger: 0.05,
+            scrollTrigger: {
+                trigger: quote.closest('.origin'),
+                start: 'top 75%',
+                end: 'bottom 35%',
+                scrub: true
+            }
+        });
+    });
+
+    motion.add('(prefers-reduced-motion: reduce)', () => {
+        gsap.set($words, { color: ink });
+    });
+}
+
+function initGrowth() {
+    const $growth = $('.channels');
+    if (!$growth.length) return;
+
+    const $items = $growth.find('.channels__item');
+    const $collages = $growth.find('.channels__collage');
+    const $rail = $growth.find('.channels__rail');
+    const $bar = $growth.find('.channels__rail-bar');
+
+    const placeBar = () => {
+        const index = $items.index($items.filter('.channels__item--active'));
+        const travel = Math.max(0, $rail.outerHeight() - $bar.outerHeight());
+        const y = index <= 0 ? 0 : index >= $items.length - 1 ? travel : travel / 2;
+        $bar.css('transform', 'translateY(' + y + 'px)');
+    };
+
+    $items.on('click', function (event) {
+        event.preventDefault();
+        const index = $items.index(this);
+        $items.removeClass('channels__item--active');
+        $(this).addClass('channels__item--active');
+        $collages.removeClass('channels__collage--active').eq(index).addClass('channels__collage--active');
+        placeBar();
+    });
+
+    placeBar();
+    $(window).on('resize', placeBar);
+}
+
+function initLogos() {
+    const $track = $('.logos__track');
+    if (!$track.length) return;
+
+    const track = $track[0];
+    $track.children().clone().attr('aria-hidden', 'true').appendTo($track);
+
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+        let tween;
+        let timer;
+
+        const play = () => {
+            if (tween) tween.kill();
+            const distance = track.scrollWidth / 2;
+            const shift = remToPx(LOGO_SHIFT);
+            tween = gsap.fromTo(track, { x: -shift }, {
+                x: -(shift + distance),
+                duration: distance / LOGO_SPEED,
+                ease: 'none',
+                repeat: -1
+            });
+        };
+
+        const onResize = () => {
+            clearTimeout(timer);
+            timer = setTimeout(play, 150);
+        };
+
+        play();
+        window.addEventListener('resize', onResize);
+        return () => {
+            clearTimeout(timer);
+            window.removeEventListener('resize', onResize);
+            if (tween) tween.kill();
+        };
+    });
+}
+
+function initVoices() {
+    const $track = $('.voices__track');
+    if (!$track.length) return;
+
+    const track = $track[0];
+    const $cards = $track.children();
+    const count = $cards.length;
+
+    const fill = () => {
+        $track.children().slice(count).remove();
+        gsap.set(track, { x: 0 });
+        $cards.clone().attr('aria-hidden', 'true').appendTo($track);
+        const distance = track.children[count].getBoundingClientRect().left - track.children[0].getBoundingClientRect().left;
+        const copies = Math.ceil(document.documentElement.clientWidth / distance) + 1;
+        for (let i = 2; i < copies; i++) {
+            $cards.clone().attr('aria-hidden', 'true').appendTo($track);
+        }
+        return distance;
+    };
+
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+        let tween;
+        let timer;
+
+        const play = () => {
+            if (tween) tween.kill();
+            const distance = fill();
+            if (!distance) return;
+            tween = gsap.fromTo(track, { x: 0 }, {
+                x: -distance,
+                duration: distance / VOICE_SPEED,
+                ease: 'none',
+                repeat: -1
+            });
+        };
+
+        const onResize = () => {
+            clearTimeout(timer);
+            timer = setTimeout(play, 150);
+        };
+
+        play();
+        window.addEventListener('resize', onResize);
+        return () => {
+            clearTimeout(timer);
+            window.removeEventListener('resize', onResize);
+            if (tween) tween.kill();
+        };
+    });
+}
+
+function initScenes(lenis) {
+    const $track = $('.scenes__track');
+    if (!$track.length) return;
+    const $nav = $('.scenes__nav');
+    let dragged = false;
+
+    $track.on('initialized.owl.carousel refreshed.owl.carousel', () => {
+        $track.find('.owl-item.cloned [data-fancybox]').removeAttr('data-fancybox');
+    });
+
+    $track.owlCarousel({
+        center: true,
+        autoWidth: true,
+        margin: remToPx(1.048),
+        loop: true,
+        nav: false,
+        dots: false,
+        mouseDrag: true,
+        touchDrag: true,
+        smartSpeed: 450
+    });
+
+    if ($.fn.fancybox) {
+        $track.find('.owl-item:not(.cloned) [data-fancybox]').fancybox({
+            loop: true,
+            lang: 'vi',
+            i18n: {
+                vi: {
+                    CLOSE: 'Đóng',
+                    NEXT: 'Ảnh sau',
+                    PREV: 'Ảnh trước',
+                    ERROR: 'Không tải được ảnh',
+                    PLAY_START: 'Bắt đầu',
+                    PLAY_STOP: 'Dừng',
+                    FULL_SCREEN: 'Toàn màn hình',
+                    THUMBS: 'Ảnh thu nhỏ',
+                    DOWNLOAD: 'Tải xuống',
+                    SHARE: 'Chia sẻ',
+                    ZOOM: 'Phóng to'
+                }
+            },
+            beforeLoad: () => lenis.stop(),
+            afterClose: () => lenis.start()
+        });
+    }
+
+    $track.on('dragged.owl.carousel', () => {
+        dragged = true;
+    });
+
+    $track[0].addEventListener('click', (event) => {
+        const slide = event.target.closest('.scenes__slide');
+        if (!slide) return;
+        const item = slide.closest('.owl-item');
+        const moved = dragged;
+        dragged = false;
+        if (item.classList.contains('center') && !moved) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (moved) return;
+        const center = $track.find('.owl-item.center')[0];
+        if (!center) return;
+        if (item.compareDocumentPosition(center) & Node.DOCUMENT_POSITION_FOLLOWING) {
+            $track.trigger('prev.owl.carousel');
+            return;
+        }
+        $track.trigger('next.owl.carousel');
+    }, true);
+
+    $nav.on('click', function (event) {
+        event.preventDefault();
+        $track.trigger($(this).hasClass('scenes__nav--prev') ? 'prev.owl.carousel' : 'next.owl.carousel');
+    });
+}
+
+function initDirection() {
+    const $rows = $('.direction__row');
+    if (!$rows.length) return;
+
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+        $rows.each(function () {
+            const $row = $(this);
+            const $photo = $row.find('.direction__photo');
+            const $copy = $row.find('.direction__copy');
+            const flipped = $row.hasClass('direction__row--flip');
+
+            gsap.timeline({
+                scrollTrigger: {
+                    trigger: this,
+                    start: 'top 80%',
+                    toggleActions: 'play none none none',
+                    invalidateOnRefresh: true
+                }
+            })
+                .from($photo, {
+                    x: () => remToPx(flipped ? DIRECTION_ENTER : -DIRECTION_ENTER),
+                    autoAlpha: 0,
+                    duration: ANIMATION_DURATION,
+                    ease: ANIMATION_EASE
+                }, 0)
+                .from($copy, {
+                    x: () => remToPx(flipped ? -DIRECTION_ENTER : DIRECTION_ENTER),
+                    autoAlpha: 0,
+                    duration: ANIMATION_DURATION,
+                    ease: ANIMATION_EASE
+                }, 0);
+        });
+    });
+}
+
 $(function () {
     $(document).on('submit', '.search-drawer__form, .footer__form', (event) => event.preventDefault());
     gsap.registerPlugin(ScrollTrigger);
@@ -782,6 +1195,12 @@ $(function () {
     initLab();
     initJourney();
     initNews();
+    initOrigin();
+    initDirection();
+    initGrowth();
+    initLogos();
+    initVoices();
+    initScenes(lenis);
 
     let refreshTimer;
     const refreshScroll = () => {
