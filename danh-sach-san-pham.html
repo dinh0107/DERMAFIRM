@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/owl.carousel@2.3.4/dist/assets/owl.carousel.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.css">
     <link rel="stylesheet" href="./style/all.css">
-    <link rel="stylesheet" href="./style/style.css?v=other-lines">
+    <link rel="stylesheet" href="./style/style.css?v=catalog-filter">
 </head>
 
 <body>
@@ -64,15 +64,20 @@
                 </div>
 
                 <div class="row catalog__layout">
-                    <aside class="col-lg-4 catalog__aside">
+                    <aside class="col-lg-4 catalog__aside" id="catalogFilter">
                         <div class="catalog-filter">
                             <div class="catalog-filter__head d-flex align-items-center justify-content-between">
                                 <div class="catalog-filter__title">Bộ lọc</div>
-                                <a class="catalog-filter__reset d-inline-flex align-items-center" href="javascript:void(0)"
-                                    role="button" id="catalogReset">
-                                    Đặt lại toàn bộ
-                                    <i class="fal fa-sync-alt" aria-hidden="true"></i>
-                                </a>
+                                <div class="catalog-filter__head-actions d-flex align-items-center">
+                                    <a class="catalog-filter__reset d-inline-flex align-items-center" href="javascript:void(0)"
+                                        role="button" id="catalogReset">
+                                        Đặt lại toàn bộ
+                                        <i class="fal fa-sync-alt" aria-hidden="true"></i>
+                                    </a>
+                                    <a class="catalog-filter__close" href="javascript:void(0)" role="button" aria-label="Đóng bộ lọc">
+                                        <i class="fal fa-times" aria-hidden="true"></i>
+                                    </a>
+                                </div>
                             </div>
 
                             <div class="catalog-filter__rule"></div>
@@ -374,6 +379,10 @@
                     </div>
                 </div>
             </div>
+            <a class="catalog-filter-toggle" href="javascript:void(0)" role="button" aria-label="Mở bộ lọc" aria-controls="catalogFilter" aria-expanded="false">
+                <i class="fal fa-sliders-h" aria-hidden="true"></i>
+            </a>
+            <div class="catalog-filter-backdrop" aria-hidden="true"></div>
         </div>
 
         <div class="other-lines">
@@ -473,7 +482,7 @@
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
     <script src="./component/components.js?v=other-lines"></script>
-    <script src="./js/main.js?v=other-lines"></script>
+    <script src="./js/main.js?v=catalog-filter"></script>
 </body>
 
 </html>
