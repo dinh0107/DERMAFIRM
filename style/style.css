@@ -1059,15 +1059,15 @@ a:hover {
     height: 3rem;
     border-radius: 50%;
     font-size: 1.1rem;
-    color: var(--text-white);
-    background-color: var(--navy-dark);
-    border: 0.0625rem solid rgba(255, 255, 255, 0.25);
-    box-shadow: 0 0.25rem 0.75rem rgba(4, 21, 44, 0.2);
+    color: var(--navy-dark);
+    background-color: var(--bg-white);
+    border: 0.1rem solid var(--navy-dark);
+    box-shadow: 0 0.25rem 0.75rem rgba(4, 21, 44, 0.14);
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
     transform: translateY(0.5rem);
-    transition: opacity 0.25s ease, transform 0.25s ease, background-color 0.25s ease, visibility 0s linear 0.25s;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .cta-sticky__btn--top::before,
@@ -1080,12 +1080,13 @@ a:hover {
     visibility: visible;
     pointer-events: auto;
     transform: translateY(0);
-    transition: opacity 0.25s ease, transform 0.25s ease, background-color 0.25s ease, visibility 0s;
 }
 
 .cta-sticky__btn--top:hover {
     color: var(--text-white);
     background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    transform: translateY(-0.15rem);
 }
 
 .scroll-section {
@@ -1652,7 +1653,9 @@ a:hover {
 .lab__video {
     place-self: center;
     width: 100%;
-    min-width: 180vh;
+    height: 100%;
+    min-width: 0;
+    object-fit: cover;
 }
 
 .lab__cta {
@@ -5240,6 +5243,8 @@ a:hover {
 
 .product-card__media {
     display: grid;
+    grid-template-columns: 100%;
+    grid-template-rows: 100%;
     align-items: center;
     justify-items: center;
     height: 23.889rem;
@@ -5247,9 +5252,19 @@ a:hover {
     background-color: var(--bg-muted);
 }
 
+.product-card__link,
 .product-card__photo,
 .product-card__more {
     grid-area: 1 / 1;
+}
+
+.product-card__link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
 }
 
 .product-card__photo {
@@ -5258,6 +5273,7 @@ a:hover {
 }
 
 .product-card__more {
+    z-index: 1;
     align-self: end;
     justify-self: center;
     gap: 0.556rem;
@@ -7287,6 +7303,8 @@ select.address-modal__control {
 }
 
 .catalog-filter {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
     display: flex;
     flex-direction: column;
     gap: 1.528rem;
@@ -8678,6 +8696,10 @@ select.address-modal__control {
 
     .catalog.is-filter-open .catalog__aside {
         transform: translateX(0);
+    }
+
+    .catalog-filter {
+        position: static;
     }
 
     .catalog-filter__close {

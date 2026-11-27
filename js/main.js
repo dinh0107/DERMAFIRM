@@ -615,7 +615,7 @@ function initMegamenu(lenis) {
             toggleMenu(false);
             return;
         }
-        if (!$(event.target).closest('.megamenu__caret').length) {
+        if (!$(event.target).closest('.megamenu__caret').length && $(this).attr('href') !== 'javascript:void(0)') {
             toggleMenu(false);
             return;
         }
@@ -1115,6 +1115,9 @@ function initCatalog(lenis) {
     const rangeMin = Number($min.attr('min'));
     const rangeMax = Number($min.attr('max'));
 
+    const rangeStep = Number($min.attr('step')) || 1;
+    const formatVnd = (value) => `${Number(value).toLocaleString('vi-VN')}đ`;
+
     const setFilterOpen = (open) => {
         $catalog.toggleClass('is-filter-open', open);
         $toggle.attr('aria-expanded', open);
@@ -1125,7 +1128,7 @@ function initCatalog(lenis) {
     const syncRange = () => {
         const min = Number($min.val());
         const max = Number($max.val());
-        $value.text(`$${min} - $${max}`);
+        $value.text(`${formatVnd(min)} - ${formatVnd(max)}`);
         $priceChips.removeClass('catalog-chip--active');
         $priceChips.filter(`[data-price-min="${min}"][data-price-max="${max}"]`).addClass('catalog-chip--active');
     };
@@ -1138,7 +1141,8 @@ function initCatalog(lenis) {
     const valueFromX = (clientX) => {
         const rect = $track[0].getBoundingClientRect();
         const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
-        return Math.round(rangeMin + ratio * (rangeMax - rangeMin));
+        const raw = rangeMin + ratio * (rangeMax - rangeMin);
+        return Math.min(rangeMax, Math.max(rangeMin, Math.round(raw / rangeStep) * rangeStep));
     };
 
     const nearerRange = (clientX) => {
@@ -1432,7 +1436,8 @@ function initJourney() {
 function getSectionStart(section) {
     const pin = ScrollTrigger.getAll().find((trigger) => trigger.trigger === section && trigger.pin);
     if (pin) return pin.start;
-    return section.getBoundingClientRect().top + window.scrollY;
+    const offset = section.classList.contains('lab') ? headerOffset() : 0;
+    return section.getBoundingClientRect().top + window.scrollY - offset;
 }
 
 function initSectionScroll(lenis) {
@@ -2034,11 +2039,43 @@ function initBackToTop(lenis) {
 
     $btn.on('click', (event) => {
         event.preventDefault();
-        if (lenis && typeof lenis.scrollTo === 'function') {
-            lenis.start();
-            lenis.scrollTo(0, { force: true });
+        const isHome = document.documentElement.classList.contains('page-home');
+
+        if (!isHome) {
+            if (lenis && typeof lenis.scrollTo === 'function') {
+                lenis.start();
+                lenis.scrollTo(0, { duration: 1.2, easing: (t) => 1 - Math.pow(1 - t, 4), force: true });
+            } else {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            return;
+        }
+
+        const jumpTop = () => {
+            if (lenis && typeof lenis.scrollTo === 'function') {
+                lenis.start();
+                lenis.scrollTo(0, { immediate: true, force: true });
+            } else {
+                window.scrollTo(0, 0);
+            }
+            if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.update();
+        };
+
+        if (typeof gsap !== 'undefined') {
+            gsap.killTweensOf(document.body);
+            gsap.to(document.body, {
+                opacity: 0,
+                duration: 0.16,
+                ease: 'power1.out',
+                onComplete: () => {
+                    jumpTop();
+                    requestAnimationFrame(() => {
+                        gsap.to(document.body, { opacity: 1, duration: 0.22, ease: 'power1.out', clearProps: 'opacity' });
+                    });
+                }
+            });
         } else {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            jumpTop();
         }
     });
 }
