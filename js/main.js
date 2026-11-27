@@ -16,8 +16,8 @@ const SCROLL_KEYS = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1
 const FORMULA_BOTTLE_SHIFT = { x: -26.75, y: -3.264 };
 const FORMULA_LIST_OFFSET = 19.028;
 const FORMULA_ITEM_GAP = 8;
-const PRODUCTS_PIN_SCREENS = 1.6;
-const PRODUCTS_INTRO_HOLD = 0.28;
+const PRODUCTS_PIN_SCREENS = 1.3;
+const PRODUCTS_INTRO_HOLD = 0;
 const PRODUCTS_ENTER_DURATION = 2.8;
 const PRODUCTS_ENTER_STAGGER = 0.4;
 const PRODUCTS_ENTER_EASE = 'power2.out';
@@ -936,7 +936,7 @@ function initProducts(scrollStep) {
                 trigger: $products[0],
                 start: 'top 85%',
                 end: () => `top top+=${headerOffset()}`,
-                scrub: 0.6,
+                scrub: 0.25,
                 invalidateOnRefresh: true
             }
         })
@@ -982,7 +982,7 @@ function initProducts(scrollStep) {
                 start: () => `top top+=${headerOffset()}`,
                 end: () => `+=${viewHeight() * PRODUCTS_PIN_SCREENS}`,
                 pin: true,
-                scrub: 0.7,
+                scrub: 0.35,
                 anticipatePin: 0,
                 invalidateOnRefresh: true,
                 refreshPriority: 1
@@ -1675,43 +1675,45 @@ function initGrowth() {
 
     gsap.matchMedia().add(`${DESKTOP_QUERY} and (prefers-reduced-motion: no-preference)`, () => {
         if ($items.length < 2) return;
-        $growth.addClass('is-scroll-driven');
+        let stepLocked = false;
+        let unlockTimer = 0;
 
-        const travel = () => Math.max(0, $rail.outerHeight() - $bar.outerHeight());
-        const step = 1 / ($items.length - 1);
-        const fadeDur = step * 0.45;
-
-        gsap.set($bar, { y: 0, force3D: true });
-        gsap.set($items, { opacity: (i) => (i === 0 ? 1 : 0.25) });
-        gsap.set($collages, { autoAlpha: (i) => (i === 0 ? 1 : 0) });
-
-        const tl = gsap.timeline({
-            defaults: { ease: 'power1.inOut', overwrite: 'auto', force3D: true },
-            scrollTrigger: {
-                trigger: $growth[0],
-                start: () => `top top+=${headerOffset()}`,
-                end: () => `+=${viewHeight() * 2.2}`,
-                pin: true,
-                scrub: 0.65,
-                anticipatePin: 1,
-                invalidateOnRefresh: true
-            }
+        const st = ScrollTrigger.create({
+            trigger: $growth[0],
+            start: () => `top top+=${headerOffset()}`,
+            end: () => `+=${viewHeight() * 0.4}`,
+            pin: true,
+            invalidateOnRefresh: true,
+            onEnter: () => setActive(0),
+            onEnterBack: () => setActive($items.length - 1)
         });
 
-        tl.to($bar, { y: travel, duration: 1, ease: 'none' }, 0);
+        const stepTo = (next) => {
+            stepLocked = true;
+            window.clearTimeout(unlockTimer);
+            setActive(next);
+            unlockTimer = window.setTimeout(() => {
+                stepLocked = false;
+            }, 380);
+        };
 
-        for (let i = 0; i < $items.length - 1; i += 1) {
-            const at = (i + 0.5) * step - fadeDur * 0.5;
-            tl.to($items[i], { opacity: 0.25, duration: fadeDur }, at)
-                .to($items[i + 1], { opacity: 1, duration: fadeDur }, at)
-                .to($collages[i], { autoAlpha: 0, duration: fadeDur }, at)
-                .to($collages[i + 1], { autoAlpha: 1, duration: fadeDur }, at);
-        }
+        const onWheel = (event) => {
+            if (!st.isActive || Math.abs(event.deltaY) < WHEEL_NOISE_DELTA) return;
+            const dir = Math.sign(event.deltaY);
+            if ((dir > 0 && activeIndex < $items.length - 1) || (dir < 0 && activeIndex > 0)) {
+                event.preventDefault();
+                event.stopPropagation();
+                if (stepLocked) return;
+                stepTo(activeIndex + dir);
+            }
+        };
+
+        window.addEventListener('wheel', onWheel, { capture: true, passive: false });
 
         return () => {
-            $growth.removeClass('is-scroll-driven');
-            gsap.set([$bar[0], ...$items.toArray(), ...$collages.toArray()], { clearProps: 'transform,opacity,visibility' });
-            placeBar();
+            window.clearTimeout(unlockTimer);
+            window.removeEventListener('wheel', onWheel, { capture: true });
+            st.kill();
         };
     });
 

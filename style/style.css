@@ -1267,6 +1267,7 @@ a:hover {
 .formula__bottle {
     width: 20.949rem;
     margin-top: 9.92rem;
+    filter: drop-shadow(0 4px 24px rgba(0, 0, 0, 0.08));
 }
 
 .formula__list {
@@ -3669,12 +3670,6 @@ a:hover {
     gap: 0.833rem;
     opacity: 0.25;
     transition: opacity 0.4s ease;
-}
-
-.channels.is-scroll-driven .channels__rail-bar,
-.channels.is-scroll-driven .channels__collage,
-.channels.is-scroll-driven .channels__item {
-    transition: none;
 }
 
 .channels__item--active {
@@ -11618,10 +11613,7 @@ select.address-modal__control {
         font-size: clamp(2.25rem, 5vh, 4.167rem);
     }
 
-    .formula__bottle {
-        width: clamp(12.5rem, 27vh, 20.949rem);
-        margin-top: clamp(4.25rem, 10.5vh, 9.92rem);
-    }
+
 
     .formula__list {
         max-height: 100%;
