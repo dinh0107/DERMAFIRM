@@ -801,8 +801,8 @@ function initFormula() {
             defaults: { ease: 'none', duration: 1 },
             scrollTrigger: {
                 trigger: $formula[0],
-                start: 'top top',
-                end: () => `+=${window.innerHeight * (nodes.length + PIN_EXIT_SCREENS)}`,
+                start: () => `top top+=${headerOffset()}`,
+                end: () => `+=${viewHeight() * (nodes.length + PIN_EXIT_SCREENS)}`,
                 pin: true,
                 scrub: true,
                 anticipatePin: 1,
@@ -1625,10 +1625,11 @@ function initOrigin() {
             ease: 'none',
             stagger: 0.05,
             scrollTrigger: {
-                trigger: quote.closest('.origin'),
-                start: 'top 75%',
-                end: 'bottom 35%',
-                scrub: true
+                trigger: quote,
+                start: 'top 80%',
+                end: 'bottom 45%',
+                scrub: 0.3,
+                invalidateOnRefresh: true
             }
         });
     });
@@ -2009,12 +2010,46 @@ function initDirection() {
     });
 }
 
+function initBackToTop(lenis) {
+    let $wrap = $('.cta-sticky');
+    if (!$wrap.length) {
+        $wrap = $('<div>', { class: 'cta-sticky' }).appendTo('body');
+    }
+    let $btn = $wrap.find('.cta-sticky__btn--top');
+    if (!$btn.length) {
+        $btn = $('<a>', {
+            class: 'cta-sticky__btn cta-sticky__btn--top',
+            href: 'javascript:void(0)',
+            role: 'button',
+            'aria-label': 'Lên đầu trang'
+        }).append($('<i>', { class: 'fal fa-arrow-up', 'aria-hidden': 'true' })).prependTo($wrap);
+    }
+
+    const sync = () => {
+        $btn.toggleClass('is-visible', (window.scrollY || window.pageYOffset || 0) > 300);
+    };
+
+    $(window).on('scroll.backToTop', sync);
+    sync();
+
+    $btn.on('click', (event) => {
+        event.preventDefault();
+        if (lenis && typeof lenis.scrollTo === 'function') {
+            lenis.start();
+            lenis.scrollTo(0, { force: true });
+        } else {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    });
+}
+
 $(function () {
     $(document).on('submit', '.footer__form, .checkout__form, .address-modal__form', (event) => event.preventDefault());
     gsap.registerPlugin(ScrollTrigger);
     const lenis = initLenis();
     const isHome = document.documentElement.classList.contains('page-home');
     initHeader(lenis);
+    initBackToTop(lenis);
     initSearch();
     initSearchResult();
     initCart(lenis);
