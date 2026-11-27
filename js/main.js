@@ -2013,7 +2013,7 @@ function initDirection() {
 }
 
 $(function () {
-    $(document).on('submit', '.search-drawer__form, .footer__form, .checkout__form, .address-modal__form', (event) => event.preventDefault());
+    $(document).on('submit', '.footer__form, .checkout__form, .address-modal__form', (event) => event.preventDefault());
     gsap.registerPlugin(ScrollTrigger);
     const lenis = initLenis();
     const isHome = document.documentElement.classList.contains('page-home');
