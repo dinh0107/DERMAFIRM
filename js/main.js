@@ -1652,21 +1652,67 @@ function initGrowth() {
     const $collages = $growth.find('.channels__collage');
     const $rail = $growth.find('.channels__rail');
     const $bar = $growth.find('.channels__rail-bar');
+    let activeIndex = Math.max(0, $items.index($items.filter('.channels__item--active')));
 
     const placeBar = () => {
-        const index = $items.index($items.filter('.channels__item--active'));
         const travel = Math.max(0, $rail.outerHeight() - $bar.outerHeight());
-        const y = index <= 0 ? 0 : index >= $items.length - 1 ? travel : travel / 2;
-        $bar.css('transform', 'translateY(' + y + 'px)');
+        const ratio = $items.length > 1 ? activeIndex / ($items.length - 1) : 0;
+        $bar.css('transform', 'translateY(' + (travel * ratio) + 'px)');
+    };
+
+    const setActive = (index) => {
+        if (index === activeIndex || index < 0 || index >= $items.length) return;
+        activeIndex = index;
+        $items.removeClass('channels__item--active').eq(index).addClass('channels__item--active');
+        $collages.removeClass('channels__collage--active').eq(index).addClass('channels__collage--active');
+        placeBar();
     };
 
     $items.on('click', function (event) {
         event.preventDefault();
-        const index = $items.index(this);
-        $items.removeClass('channels__item--active');
-        $(this).addClass('channels__item--active');
-        $collages.removeClass('channels__collage--active').eq(index).addClass('channels__collage--active');
-        placeBar();
+        setActive($items.index(this));
+    });
+
+    gsap.matchMedia().add(`${DESKTOP_QUERY} and (prefers-reduced-motion: no-preference)`, () => {
+        if ($items.length < 2) return;
+        $growth.addClass('is-scroll-driven');
+
+        const travel = () => Math.max(0, $rail.outerHeight() - $bar.outerHeight());
+        const step = 1 / ($items.length - 1);
+        const fadeDur = step * 0.45;
+
+        gsap.set($bar, { y: 0, force3D: true });
+        gsap.set($items, { opacity: (i) => (i === 0 ? 1 : 0.25) });
+        gsap.set($collages, { autoAlpha: (i) => (i === 0 ? 1 : 0) });
+
+        const tl = gsap.timeline({
+            defaults: { ease: 'power1.inOut', overwrite: 'auto', force3D: true },
+            scrollTrigger: {
+                trigger: $growth[0],
+                start: () => `top top+=${headerOffset()}`,
+                end: () => `+=${viewHeight() * 2.2}`,
+                pin: true,
+                scrub: 0.65,
+                anticipatePin: 1,
+                invalidateOnRefresh: true
+            }
+        });
+
+        tl.to($bar, { y: travel, duration: 1, ease: 'none' }, 0);
+
+        for (let i = 0; i < $items.length - 1; i += 1) {
+            const at = (i + 0.5) * step - fadeDur * 0.5;
+            tl.to($items[i], { opacity: 0.25, duration: fadeDur }, at)
+                .to($items[i + 1], { opacity: 1, duration: fadeDur }, at)
+                .to($collages[i], { autoAlpha: 0, duration: fadeDur }, at)
+                .to($collages[i + 1], { autoAlpha: 1, duration: fadeDur }, at);
+        }
+
+        return () => {
+            $growth.removeClass('is-scroll-driven');
+            gsap.set([$bar[0], ...$items.toArray(), ...$collages.toArray()], { clearProps: 'transform,opacity,visibility' });
+            placeBar();
+        };
     });
 
     placeBar();

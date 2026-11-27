@@ -3668,6 +3668,13 @@ a:hover {
     flex-direction: column;
     gap: 0.833rem;
     opacity: 0.25;
+    transition: opacity 0.4s ease;
+}
+
+.channels.is-scroll-driven .channels__rail-bar,
+.channels.is-scroll-driven .channels__collage,
+.channels.is-scroll-driven .channels__item {
+    transition: none;
 }
 
 .channels__item--active {

@@ -2,7 +2,8 @@
     <div class="container">
         <div class="header__bar d-flex align-items-center justify-content-between">
             <div class="header__left d-flex align-items-center">
-                <a href="javascript:void(0)" class="header__menu-trigger d-flex align-items-center" id="menuToggle" role="button" aria-label="Mở Menu" aria-controls="megamenu" aria-expanded="false">
+                <a href="javascript:void(0)" class="header__menu-trigger d-flex align-items-center" id="menuToggle"
+                    role="button" aria-label="Mở Menu" aria-controls="megamenu" aria-expanded="false">
                     <span class="header__menu-icon d-flex flex-column">
                         <span class="header__menu-bar"></span>
                         <span class="header__menu-bar header__menu-bar--long"></span>
@@ -14,38 +15,50 @@
             </div>
 
             <a href="./index.html" class="header__logo" aria-label="DERMAFIRM Trang chủ">
-                <img src="./images/logo-white.png" alt="DERMAFIRM Logo" class="header__logo-img header__logo-img--white" loading="lazy">
-                <img src="./images/logo-dark.png" alt="DERMAFIRM Logo" class="header__logo-img header__logo-img--dark" loading="lazy">
+                <img src="./images/logo-white.png" alt="DERMAFIRM Logo" class="header__logo-img header__logo-img--white"
+                    loading="lazy">
+                <img src="./images/logo-dark.png" alt="DERMAFIRM Logo" class="header__logo-img header__logo-img--dark"
+                    loading="lazy">
             </a>
 
             <div class="header__right d-flex align-items-center justify-content-end">
-                <a href="javascript:void(0)" class="header__action-btn d-none d-lg-flex align-items-center justify-content-center" id="searchToggle" role="button" aria-label="Tìm kiếm">
+                <a href="javascript:void(0)"
+                    class="header__action-btn d-none d-lg-flex align-items-center justify-content-center"
+                    id="searchToggle" role="button" aria-label="Tìm kiếm">
                     <i class="fal fa-search"></i>
                 </a>
 
-                <a href="javascript:void(0)" class="header__action-btn d-flex align-items-center justify-content-center" id="cartToggle" role="button" aria-label="Giỏ hàng">
+                <a href="javascript:void(0)" class="header__action-btn d-flex align-items-center justify-content-center"
+                    id="cartToggle" role="button" aria-label="Giỏ hàng">
                     <i class="fal fa-shopping-cart"></i>
                     <span class="header__cart-badge d-flex align-items-center justify-content-center">3</span>
                 </a>
 
                 <div class="header__lang d-none d-md-block" id="langSelector">
-                    <a href="javascript:void(0)" class="header__action-btn header__action-btn--lang d-flex align-items-center justify-content-center" id="langToggle" role="button" aria-label="Chọn ngôn ngữ">
+                    <a href="javascript:void(0)"
+                        class="header__action-btn header__action-btn--lang d-flex align-items-center justify-content-center"
+                        id="langToggle" role="button" aria-label="Chọn ngôn ngữ">
                         <span class="header__lang-current">VN</span>
                         <i class="fal fa-angle-down header__lang-caret"></i>
                     </a>
                     <div class="header__lang-dropdown d-flex flex-column">
-                        <a href="javascript:void(0)" class="header__lang-item header__lang-item--active d-flex align-items-center justify-content-between" data-lang="vie" data-label="VN" role="button">
+                        <a href="javascript:void(0)"
+                            class="header__lang-item header__lang-item--active d-flex align-items-center justify-content-between"
+                            data-lang="vie" data-label="VN" role="button">
                             <span>Tiếng Việt</span>
                             <span class="header__lang-radio" aria-hidden="true"></span>
                         </a>
-                        <a href="javascript:void(0)" class="header__lang-item d-flex align-items-center justify-content-between" data-lang="EN" data-label="EN" role="button">
+                        <a href="javascript:void(0)"
+                            class="header__lang-item d-flex align-items-center justify-content-between" data-lang="EN"
+                            data-label="EN" role="button">
                             <span>Tiếng Anh</span>
                             <span class="header__lang-radio" aria-hidden="true"></span>
                         </a>
                     </div>
                 </div>
 
-                <span class="header__login-btn d-none d-md-flex align-items-center justify-content-center">Đăng nhập</span>
+                <span class="header__login-btn d-none d-md-flex align-items-center justify-content-center">Đăng
+                    nhập</span>
             </div>
         </div>
     </div>
@@ -54,13 +67,17 @@
         <div class="container">
             <div class="search-drawer__top d-flex align-items-center justify-content-between">
                 <span class="search-drawer__title">Tìm kiếm sản phẩm</span>
-                <a href="javascript:void(0)" class="search-drawer__close d-flex align-items-center justify-content-center" id="searchClose" role="button" aria-label="Đóng tìm kiếm">
+                <a href="javascript:void(0)"
+                    class="search-drawer__close d-flex align-items-center justify-content-center" id="searchClose"
+                    role="button" aria-label="Đóng tìm kiếm">
                     <i class="fal fa-times"></i>
                 </a>
             </div>
             <form class="search-drawer__form d-flex" method="GET" action="./tim-kiem.html">
-                <input type="text" name="q" class="search-drawer__input" placeholder="Nhập từ khóa tìm kiếm..." autocomplete="off">
-                <button type="submit" class="search-drawer__submit d-flex align-items-center justify-content-center" aria-label="Tìm kiếm">
+                <input type="text" name="q" class="search-drawer__input" placeholder="Nhập từ khóa tìm kiếm..."
+                    autocomplete="off">
+                <button type="submit" class="search-drawer__submit d-flex align-items-center justify-content-center"
+                    aria-label="Tìm kiếm">
                     <i class="fal fa-search"></i>
                 </button>
             </form>
@@ -101,84 +118,117 @@
     <div class="megamenu__main d-flex flex-column">
         <div class="megamenu__top d-flex align-items-center justify-content-between">
             <span class="megamenu__heading">Menu</span>
-            <a href="javascript:void(0)" class="megamenu__close d-flex align-items-center justify-content-center" id="menuClose" role="button" aria-label="Đóng menu">
+            <a href="javascript:void(0)" class="megamenu__close d-flex align-items-center justify-content-center"
+                id="menuClose" role="button" aria-label="Đóng menu">
                 <i class="fal fa-times"></i>
             </a>
         </div>
 
         <div class="megamenu__list">
             <div class="megamenu__item">
-                <a class="megamenu__link d-flex align-items-center justify-content-between" href="./cau-chuyen-thuong-hieu.html" data-img="./images/menu-about.png">
+                <a class="megamenu__link d-flex align-items-center justify-content-between"
+                    href="./cau-chuyen-thuong-hieu.html" data-img="./images/menu-about.png">
                     <span class="megamenu__link-text">Giới thiệu về chúng tôi</span>
                     <i class="fal fa-chevron-down megamenu__caret" aria-hidden="true"></i>
                 </a>
                 <div class="megamenu__sub flex-column">
-                    <a class="megamenu__sub-link" href="./cau-chuyen-thuong-hieu.html" data-img="./images/cau-chuyen-thuong-hieu-banner.jpg">Bài viết giới thiệu</a>
-                    <a class="megamenu__sub-link" href="./doi-tac.html" data-img="./images/doi-tac-sign.jpg">Hệ thống đối tác</a>
-                    <a class="megamenu__sub-link" href="./bao-chi-noi-ve-chung-toi.html" data-img="./images/press-1.jpg">Báo chí nói về chúng tôi</a>
+                    <a class="megamenu__sub-link" href="./cau-chuyen-thuong-hieu.html"
+                        data-img="./images/cau-chuyen-thuong-hieu-banner.jpg">Giới thiệu</a>
+                    <a class="megamenu__sub-link" href="./doi-tac.html" data-img="./images/doi-tac-sign.jpg">Hệ thống
+                        đối tác</a>
+                    <a class="megamenu__sub-link" href="./bao-chi-noi-ve-chung-toi.html"
+                        data-img="./images/press-1.jpg">Báo chí nói về chúng tôi</a>
                 </div>
             </div>
             <div class="megamenu__item">
-                <a class="megamenu__link d-flex align-items-center justify-content-between" href="javascript:void(0)" role="button" data-img="./images/menu-tech.png">
+                <a class="megamenu__link d-flex align-items-center justify-content-between" href="javascript:void(0)"
+                    role="button" data-img="./images/menu-tech.png">
                     <span class="megamenu__link-text">Công nghệ đột phá</span>
                     <i class="fal fa-chevron-down megamenu__caret" aria-hidden="true"></i>
                 </a>
                 <div class="megamenu__sub flex-column">
-                    <a class="megamenu__sub-link" href="./exosome.html" data-img="./images/menu-tech-exosome.png">Công nghệ Exosome thực vật</a>
-                    <a class="megamenu__sub-link" href="./nano.html" data-img="./images/nano-banner.jpg">Công nghệ Nano Liposome</a>
-                    <a class="megamenu__sub-link" href="./microbiome.html" data-img="./images/micro-banner.jpg">Công nghệ Microbiome</a>
-                    <a class="megamenu__sub-link" href="./peptide.html" data-img="./images/peptide-banner.jpg">Công nghệ Peptide tinh khiết</a>
-                    <a class="megamenu__sub-link" href="./cong-nghe-khac.html" data-img="./images/tech-diagram-1.jpg">Các công nghệ khác</a>
+                    <a class="megamenu__sub-link" href="./exosome.html" data-img="./images/menu-tech-exosome.png">Công
+                        nghệ Exosome thực vật</a>
+                    <a class="megamenu__sub-link" href="./nano.html" data-img="./images/nano-banner.jpg">Công nghệ Nano
+                        Liposome</a>
+                    <a class="megamenu__sub-link" href="./microbiome.html" data-img="./images/micro-banner.jpg">Công
+                        nghệ Microbiome</a>
+                    <a class="megamenu__sub-link" href="./peptide.html" data-img="./images/peptide-banner.jpg">Công nghệ
+                        Peptide tinh khiết</a>
+                    <a class="megamenu__sub-link" href="./cong-nghe-khac.html"
+                        data-img="./images/tech-diagram-1.jpg">Các công nghệ khác</a>
                 </div>
             </div>
             <div class="megamenu__item">
-                <a class="megamenu__link d-flex align-items-center justify-content-between" href="./danh-sach-san-pham.html" data-img="./images/menu-pro.png">
+                <a class="megamenu__link d-flex align-items-center justify-content-between"
+                    href="./danh-sach-san-pham.html" data-img="./images/menu-pro.png">
                     <span class="megamenu__link-text">Sản phẩm Chuyên nghiệp</span>
                     <i class="fal fa-chevron-down megamenu__caret" aria-hidden="true"></i>
                 </a>
                 <div class="megamenu__sub flex-column">
-                    <a class="megamenu__sub-link" href="./danh-sach-san-pham.html" data-img="./images/line-exosome-cera.png">Exosome Cera-HA</a>
-                    <a class="megamenu__sub-link" href="./danh-sach-san-pham.html" data-img="./images/line-exosome-purifying.png">Exosome Purifying AC</a>
-                    <a class="megamenu__sub-link" href="./danh-sach-san-pham.html" data-img="./images/line-exosome-melavita.png">Exosome Melavita-C</a>
-                    <a class="megamenu__sub-link" href="./danh-sach-san-pham.html" data-img="./images/line-ceramide.png">Ceramide</a>
-                    <a class="megamenu__sub-link" href="./danh-sach-san-pham.html" data-img="./images/catalog-banner-cera.png">Azulene</a>
-                    <a class="megamenu__sub-link" href="./danh-sach-san-pham.html" data-img="./images/menu-pro.png">RMA</a>
-                    <a class="megamenu__sub-link" href="./san-pham-khac.html" data-img="./images/san-pham-khac-banner.jpg">Các sản phẩm khác</a>
+                    <a class="megamenu__sub-link" href="./danh-sach-san-pham.html"
+                        data-img="./images/line-exosome-cera.png">Exosome Cera-HA</a>
+                    <a class="megamenu__sub-link" href="./danh-sach-san-pham.html"
+                        data-img="./images/line-exosome-purifying.png">Exosome Purifying AC</a>
+                    <a class="megamenu__sub-link" href="./danh-sach-san-pham.html"
+                        data-img="./images/line-exosome-melavita.png">Exosome Melavita-C</a>
+                    <a class="megamenu__sub-link" href="./danh-sach-san-pham.html"
+                        data-img="./images/line-ceramide.png">Ceramide</a>
+                    <a class="megamenu__sub-link" href="./danh-sach-san-pham.html"
+                        data-img="./images/catalog-banner-cera.png">Azulene</a>
+                    <a class="megamenu__sub-link" href="./danh-sach-san-pham.html"
+                        data-img="./images/menu-pro.png">RMA</a>
+                    <a class="megamenu__sub-link" href="./san-pham-khac.html"
+                        data-img="./images/san-pham-khac-banner.jpg">Các sản phẩm khác</a>
                 </div>
             </div>
             <div class="megamenu__item">
-                <a class="megamenu__link d-flex align-items-center justify-content-between" href="./danh-sach-san-pham.html" data-img="./images/menu-homecare.png">
+                <a class="megamenu__link d-flex align-items-center justify-content-between"
+                    href="./danh-sach-san-pham.html" data-img="./images/menu-homecare.png">
                     <span class="megamenu__link-text">Sản phẩm Homecare</span>
                     <i class="fal fa-chevron-down megamenu__caret" aria-hidden="true"></i>
                 </a>
                 <div class="megamenu__sub flex-column">
-                    <a class="megamenu__sub-link" href="./danh-sach-san-pham.html" data-img="./images/menu-homecare-cleansing.png">Làm sạch</a>
-                    <a class="megamenu__sub-link" href="./danh-sach-san-pham.html" data-img="./images/pdp-tech-micellar.png">Làm dịu và cân bằng</a>
-                    <a class="megamenu__sub-link" href="./danh-sach-san-pham.html" data-img="./images/pdp-tech-melanin.png">Dưỡng chuyên biệt</a>
-                    <a class="megamenu__sub-link" href="./danh-sach-san-pham.html" data-img="./images/offer-product.png">Bảo vệ</a>
-                    <a class="megamenu__sub-link" href="./danh-sach-san-pham.html" data-img="./images/other-lines-product.png">Bổ sung phục hồi</a>
+                    <a class="megamenu__sub-link" href="./danh-sach-san-pham.html"
+                        data-img="./images/menu-homecare-cleansing.png">Làm sạch</a>
+                    <a class="megamenu__sub-link" href="./danh-sach-san-pham.html"
+                        data-img="./images/pdp-tech-micellar.png">Làm dịu và cân bằng</a>
+                    <a class="megamenu__sub-link" href="./danh-sach-san-pham.html"
+                        data-img="./images/pdp-tech-melanin.png">Dưỡng chuyên biệt</a>
+                    <a class="megamenu__sub-link" href="./danh-sach-san-pham.html"
+                        data-img="./images/offer-product.png">Bảo vệ</a>
+                    <a class="megamenu__sub-link" href="./danh-sach-san-pham.html"
+                        data-img="./images/other-lines-product.png">Bổ sung phục hồi</a>
                 </div>
             </div>
             <div class="megamenu__item">
-                <a class="megamenu__link d-flex align-items-center justify-content-between" href="./doi-ngu-chuyen-gia.html" data-img="./images/menu-experts.png">
+                <a class="megamenu__link d-flex align-items-center justify-content-between"
+                    href="./doi-ngu-chuyen-gia.html" data-img="./images/menu-experts.png">
                     <span class="megamenu__link-text">Đội ngũ chuyên gia</span>
                     <i class="fal fa-chevron-down megamenu__caret" aria-hidden="true"></i>
                 </a>
                 <div class="megamenu__sub flex-column">
-                    <a class="megamenu__sub-link" href="./chuyen-gia.html" data-img="./images/menu-expert-a.png">Chuyên gia A</a>
-                    <a class="megamenu__sub-link" href="./chuyen-gia.html" data-img="./images/roster-2.jpg">Chuyên gia B</a>
-                    <a class="megamenu__sub-link" href="./chuyen-gia.html" data-img="./images/roster-3.jpg">Chuyên gia C</a>
+                    <a class="megamenu__sub-link" href="./chuyen-gia.html" data-img="./images/menu-expert-a.png">Chuyên
+                        gia A</a>
+                    <a class="megamenu__sub-link" href="./chuyen-gia.html" data-img="./images/roster-2.jpg">Chuyên gia
+                        B</a>
+                    <a class="megamenu__sub-link" href="./chuyen-gia.html" data-img="./images/roster-3.jpg">Chuyên gia
+                        C</a>
                 </div>
             </div>
             <div class="megamenu__item">
-                <a class="megamenu__link d-flex align-items-center justify-content-between" href="./chinh-sach.html" data-img="./images/menu-default.png">
+                <a class="megamenu__link d-flex align-items-center justify-content-between" href="./chinh-sach.html"
+                    data-img="./images/menu-default.png">
                     <span class="megamenu__link-text">Chính sách</span>
                     <i class="fal fa-chevron-down megamenu__caret" aria-hidden="true"></i>
                 </a>
                 <div class="megamenu__sub flex-column">
-                    <a class="megamenu__sub-link" href="./chinh-sach.html#bao-mat" data-img="./images/policy-banner.png">Chính sách bảo mật</a>
-                    <a class="megamenu__sub-link" href="./chinh-sach.html#hop-tac" data-img="./images/doi-tac-wash.jpg">Chính sách vận chuyển</a>
-                    <a class="megamenu__sub-link" href="./chinh-sach.html#doi-tra" data-img="./images/news-page-card-a.png">Chính sách đổi trả</a>
+                    <a class="megamenu__sub-link" href="./chinh-sach.html#bao-mat"
+                        data-img="./images/policy-banner.png">Chính sách bảo mật</a>
+                    <a class="megamenu__sub-link" href="./chinh-sach.html#hop-tac"
+                        data-img="./images/doi-tac-wash.jpg">Chính sách vận chuyển</a>
+                    <a class="megamenu__sub-link" href="./chinh-sach.html#doi-tra"
+                        data-img="./images/news-page-card-a.png">Chính sách đổi trả</a>
                 </div>
             </div>
         </div>
