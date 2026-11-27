@@ -923,7 +923,7 @@ a:hover {
 .megamenu__link,
 .megamenu__sub-link,
 .megamenu__bottom-link {
-    transition: opacity 0.45s ease;
+    transition: opacity 0.18s ease;
 }
 
 .megamenu__link {
@@ -3074,6 +3074,13 @@ a:hover {
     grid-area: 1 / 1;
 }
 
+
+.banner-page::before{
+    background: linear-gradient(to top, var(--shade-deep), transparent);
+    transform: rotate(180deg);
+    height: 50%;
+}
+
 .banner-page::before,
 .banner-page::after {
     content: '';
@@ -3081,9 +3088,9 @@ a:hover {
     pointer-events: none;
 }
 
-.banner-page--shade::before {
-    background: linear-gradient(to bottom, var(--shade-dark), transparent 60%);
-}
+/*.banner-page--shade::before {*/
+/*    background: linear-gradient(to bottom, var(--shade-dark), transparent 60%);*/
+/*}*/
 
 .banner-page::after {
     place-self: end stretch;
@@ -5330,12 +5337,17 @@ a:hover {
 }
 
 .pdp__shot--main {
+    flex-shrink: 0;
     width: 29.861rem;
     max-width: 100%;
     height: 37.5rem;
+    cursor: zoom-in;
 }
 
 .pdp__thumbs {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
     gap: 0.833rem;
 }
 
@@ -5343,6 +5355,7 @@ a:hover {
     width: 22.986rem;
     max-width: 100%;
     height: 18.333rem;
+    cursor: pointer;
 }
 
 .pdp__photo {
@@ -8429,6 +8442,7 @@ select.address-modal__control {
     }
 
     .pdp__thumbs {
+        flex: none;
         flex-direction: row !important;
         width: 100%;
         gap: 0.65rem;
@@ -9410,30 +9424,35 @@ select.address-modal__control {
     }
 
     .line__head {
-        flex-direction: column;
+        flex-direction: row !important;
         flex-wrap: nowrap;
-        align-items: stretch;
-        justify-content: flex-start;
-        gap: 0.75rem;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 0.5rem;
     }
 
     .line__title {
         margin: 0;
-        width: 100%;
+        flex: 1 1 0;
+        min-width: 0;
         font-size: 1.05rem;
         line-height: 1.35;
         letter-spacing: -0.015rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     .line__head .btn-main,
     .line__bar .btn-main,
     .products__reveal .btn-main {
-        width: 100%;
-        max-width: 100%;
+        width: auto;
+        max-width: none;
         flex-shrink: 0;
+        white-space: nowrap;
         justify-content: center;
         gap: 0.35rem;
-        padding: 0.75rem 1rem;
+        padding: 0.65rem 0.9rem;
         font-size: 0.85rem;
         line-height: 1.35;
         letter-spacing: -0.01em;
@@ -9878,18 +9897,15 @@ select.address-modal__control {
     }
 
     .footer__menus {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        display: grid !important;
+        grid-template-columns: repeat(1, minmax(0, 1fr));
         gap: 1.5rem 1.25rem;
         padding-top: 0;
     }
 
-    .footer__col-title {
-        font-size: 1rem;
-    }
 
     .footer__link {
-        font-size: 0.9rem;
+        font-size: 1.2rem;
     }
 
     .footer__mark {
@@ -9940,13 +9956,8 @@ select.address-modal__control {
         gap: 0.65rem;
     }
 
-    .footer__col-title {
-        font-size: 0.95rem;
-    }
 
-    .footer__link {
-        font-size: 0.85rem;
-    }
+
 
     .footer__mark {
         font-size: 2.75rem;
@@ -9955,6 +9966,7 @@ select.address-modal__control {
 
     .footer__copy {
         font-size: 0.8rem;
+        text-align: center;
     }
 
     .banner-page {
@@ -10061,25 +10073,26 @@ select.address-modal__control {
     .products__title-muted {
         font-size: 1.05rem;
     }
-
-    .line__bar,
+    .line__bar{
+        padding: 0.9rem 0 1.5rem;
+    }
     .products__reveal .line__bar {
-        padding: 0.9rem 1.25rem 1.5rem;
+        padding: 0.9rem 1.5rem 1.5rem;
     }
 
     .line__head {
-        gap: 0.65rem;
+        gap: 0.5rem;
     }
 
     .line__title {
-        font-size: 1rem;
+        font-size: 0.95rem;
     }
 
     .line__head .btn-main,
     .line__bar .btn-main,
     .products__reveal .btn-main {
-        padding: 0.65rem 0.85rem;
-        font-size: 0.8rem;
+        padding: 0.5rem 0.7rem;
+        font-size: 0.75rem;
     }
 
     .formula {

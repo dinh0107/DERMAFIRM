@@ -29,8 +29,8 @@ const DIRECTION_ENTER = 4;
 const LOGO_SHIFT = 13.75;
 const LOGO_SPEED = 80;
 const VOICE_SPEED = 50;
-const MEGAMENU_LEAVE_MS = 400;
-const MEGAMENU_AIM_MS = 480;
+const MEGAMENU_LEAVE_MS = 180;
+const MEGAMENU_AIM_MS = 80;
 
 const remToPx = (rem) => rem * parseFloat(getComputedStyle(document.documentElement).fontSize);
 
@@ -513,13 +513,13 @@ function initMegamenu(lenis) {
         gsap.killTweensOf($preview);
         gsap.to($preview, {
             autoAlpha: 0,
-            duration: 0.2,
+            duration: 0.12,
             ease: 'power1.out',
             overwrite: true,
             onComplete: () => {
                 if (token !== previewToken) return;
                 $preview.attr('src', src);
-                gsap.to($preview, { autoAlpha: 1, duration: 0.4, ease: 'power2.out', overwrite: true });
+                gsap.to($preview, { autoAlpha: 1, duration: 0.2, ease: 'power2.out', overwrite: true });
             }
         });
     };
@@ -643,12 +643,17 @@ function initMegamenu(lenis) {
         if (!desktopMenu.matches) return;
         scheduleActivate($(this));
     });
+    $(document).on('mouseenter', '#megamenu .megamenu__link', function () {
+        if (!desktopMenu.matches) return;
+        const $item = $(this).closest('.megamenu__item');
+        if ($activeItem[0] === $item[0]) setPreview(itemPreview($item));
+    });
     $(document).on('mouseenter', '#megamenu .megamenu__sub', () => {
         if (!desktopMenu.matches) return;
         window.clearTimeout(aimTimer);
         window.clearTimeout(leaveTimer);
     });
-    $(document).on('mouseenter', '#megamenu .megamenu__sub [data-img]', function () {
+    $(document).on('mouseenter', '#megamenu .megamenu__sub [data-img], #megamenu .megamenu__bottom-link[data-img]', function () {
         if (!desktopMenu.matches) return;
         setPreview($(this).data('img'));
     });
@@ -1885,7 +1890,7 @@ function initScenes(lenis) {
     });
 }
 
-function initPdp() {
+function initPdp(lenis) {
     const $pdp = $('.pdp');
     if (!$pdp.length) return;
 
@@ -1901,12 +1906,25 @@ function initPdp() {
 
     $('.pdp__thumbs').on('click', '.pdp__shot', function () {
         const $clickedImg = $(this).find('.pdp__photo');
-        const $mainImg = $('.pdp__shot--main .pdp__photo');
+        const $mainShot = $('.pdp__shot--main');
+        const $mainImg = $mainShot.find('.pdp__photo');
         if (!$clickedImg.length || !$mainImg.length) return;
         const curSrc = $mainImg.attr('src');
         const curAlt = $mainImg.attr('alt');
-        $mainImg.attr('src', $clickedImg.attr('src')).attr('alt', $clickedImg.attr('alt'));
+        const nextSrc = $clickedImg.attr('src');
+        $mainImg.attr('src', nextSrc).attr('alt', $clickedImg.attr('alt'));
+        $mainShot.attr('href', nextSrc);
         $clickedImg.attr('src', curSrc).attr('alt', curAlt);
+    });
+
+    $('.pdp__gallery').on('click', '.pdp__shot--main', function (event) {
+        event.preventDefault();
+        if (!$.fn.fancybox) return;
+        const items = $('.pdp__gallery .pdp__photo').map((_, img) => ({
+            src: $(img).attr('src'),
+            opts: { caption: $(img).attr('alt') || '' }
+        })).get();
+        if (items.length) $.fancybox.open(items, fancyboxVi(lenis), 0);
     });
 
     if (!$bar.length) return;
@@ -2026,7 +2044,7 @@ $(function () {
     initAddressEllipsis();
     initOrderSuccess(lenis);
     initCatalog(lenis);
-    initPdp();
+    initPdp(lenis);
     initOtherLines();
     initArticle(lenis);
     initPolicy();
@@ -2046,10 +2064,10 @@ $(function () {
         initLab();
         initJourney();
         initNews();
-        initOrigin();
-        initDirection();
     }
 
+    initOrigin();
+    initDirection();
     initGrowth();
     initVoices();
     initScience(lenis);
