@@ -16,7 +16,7 @@ const SCROLL_KEYS = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1
 const FORMULA_BOTTLE_SHIFT = { x: -26.75, y: -3.264 };
 const FORMULA_LIST_OFFSET = 19.028;
 const FORMULA_ITEM_GAP = 8;
-const PRODUCTS_PIN_SCREENS = 1;
+const PRODUCTS_PIN_SCREENS = 1.6;
 const PRODUCTS_INTRO_HOLD = 0.28;
 const PRODUCTS_ENTER_DURATION = 2.8;
 const PRODUCTS_ENTER_STAGGER = 0.4;
@@ -930,17 +930,24 @@ function initProducts(scrollStep) {
         if (scrollEl) gsap.set(scrollEl, { y: 12, autoAlpha: 0 });
         if (linesEl) gsap.set(linesEl, { autoAlpha: 0 });
 
-        let entered = false;
-
-        const enterTl = gsap.timeline({ paused: true, defaults: { overwrite: 'auto', force3D: true } })
+        const enterTl = gsap.timeline({
+            defaults: { overwrite: 'auto', force3D: true },
+            scrollTrigger: {
+                trigger: $products[0],
+                start: 'top 85%',
+                end: () => `top top+=${headerOffset()}`,
+                scrub: 0.6,
+                invalidateOnRefresh: true
+            }
+        })
             .fromTo(titleMain, {
                 xPercent: -PRODUCTS_ENTER_SHIFT,
                 autoAlpha: 0
             }, {
                 xPercent: 0,
                 autoAlpha: 1,
-                duration: PRODUCTS_ENTER_DURATION,
-                ease: PRODUCTS_ENTER_EASE
+                duration: 1,
+                ease: 'power2.out'
             }, 0)
             .fromTo(titleMuted, {
                 xPercent: PRODUCTS_ENTER_SHIFT,
@@ -948,48 +955,25 @@ function initProducts(scrollStep) {
             }, {
                 xPercent: 0,
                 autoAlpha: 1,
-                duration: PRODUCTS_ENTER_DURATION,
-                ease: PRODUCTS_ENTER_EASE
-            }, PRODUCTS_ENTER_STAGGER)
+                duration: 1,
+                ease: 'power2.out'
+            }, 0.15)
             .fromTo(scrollEl, {
                 y: 12,
                 autoAlpha: 0
             }, {
                 y: 0,
                 autoAlpha: 1,
-                duration: PRODUCTS_ENTER_DURATION * 0.65,
-                ease: PRODUCTS_ENTER_EASE
-            }, PRODUCTS_ENTER_STAGGER + 0.2)
+                duration: 0.65,
+                ease: 'power2.out'
+            }, 0.3)
             .fromTo(linesEl, {
                 autoAlpha: 0
             }, {
                 autoAlpha: 1,
-                duration: PRODUCTS_ENTER_DURATION,
-                ease: PRODUCTS_ENTER_EASE
+                duration: 1,
+                ease: 'power2.out'
             }, 0);
-
-        const playEnter = () => {
-            if (entered && enterTl.progress() > 0) return;
-            entered = true;
-            enterTl.restart(true);
-        };
-
-        const resetEnter = () => {
-            entered = false;
-            enterTl.pause(0);
-            enterTl.progress(0);
-            gsap.set(titleLines, {
-                xPercent: (index) => (index % 2 === 0 ? -PRODUCTS_ENTER_SHIFT : PRODUCTS_ENTER_SHIFT),
-                autoAlpha: 0
-            });
-            if (scrollEl) gsap.set(scrollEl, { y: 12, autoAlpha: 0 });
-            if (linesEl) gsap.set(linesEl, { autoAlpha: 0 });
-        };
-
-        const finishEnter = () => {
-            entered = true;
-            if (enterTl.progress() < 1) enterTl.progress(1);
-        };
 
         const tl = gsap.timeline({
             defaults: { ease: 'none', force3D: true, overwrite: 'auto' },
@@ -998,18 +982,10 @@ function initProducts(scrollStep) {
                 start: () => `top top+=${headerOffset()}`,
                 end: () => `+=${viewHeight() * PRODUCTS_PIN_SCREENS}`,
                 pin: true,
-                scrub: true,
+                scrub: 0.7,
                 anticipatePin: 0,
                 invalidateOnRefresh: true,
-                refreshPriority: 1,
-                onEnter: playEnter,
-                onEnterBack: playEnter,
-                onLeaveBack: resetEnter,
-                onUpdate: (self) => {
-                    const hold = PRODUCTS_INTRO_HOLD / Math.max(tl.duration(), 0.001);
-                    if (self.progress <= hold) playEnter();
-                    else finishEnter();
-                }
+                refreshPriority: 1
             }
         });
 
@@ -1040,10 +1016,11 @@ function initProducts(scrollStep) {
             }, PRODUCTS_INTRO_HOLD)
             .to(cells, {
                 autoAlpha: 0,
-                scale: 0.72,
-                duration: 0.28,
+                scale: 0.78,
+                duration: 0.45,
+                ease: 'sine.inOut',
                 stagger: {
-                    amount: 0.28,
+                    amount: 0.55,
                     grid: [PRODUCTS_GRID_ROWS, PRODUCTS_GRID_COLS],
                     from: 'center',
                     axis: null
@@ -1052,14 +1029,16 @@ function initProducts(scrollStep) {
             .to($spots, {
                 y: 0,
                 autoAlpha: 1,
-                duration: 0.35,
-                stagger: 0.03
-            }, PRODUCTS_INTRO_HOLD + 0.42)
+                duration: 0.42,
+                ease: 'power2.out',
+                stagger: 0.045
+            }, PRODUCTS_INTRO_HOLD + 0.58)
             .to($bar, {
                 y: 0,
                 autoAlpha: 1,
-                duration: 0.35
-            }, PRODUCTS_INTRO_HOLD + 0.5)
+                duration: 0.42,
+                ease: 'power2.out'
+            }, PRODUCTS_INTRO_HOLD + 0.68)
             .addLabel('reveal');
 
         $products.data('scrollPoints', () => {
