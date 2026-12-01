@@ -2371,7 +2371,7 @@ $(function () {
 
     if (isHome) {
         initFormula();
-        scrollStep = initSectionScroll(lenis);
+        // scrollStep = initSectionScroll(lenis);
         initBanner(scrollStep);
         initProducts(scrollStep);
         initLine();
