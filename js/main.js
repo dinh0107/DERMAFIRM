@@ -145,7 +145,7 @@ function initSearch() {
 
 function syncScrollLock(lenis) {
     const root = document.documentElement;
-    const locked = $('#cartDrawer').hasClass('cart-drawer--open') || $('#megamenu').hasClass('megamenu--open') || $('#addressModal').hasClass('address-modal--open') || $('#orderSuccess').hasClass('order-success--open') || $('.catalog').hasClass('is-filter-open');
+    const locked = $('#cartDrawer').hasClass('cart-drawer--open') || $('#megamenu').hasClass('megamenu--open') || $('#addressModal').hasClass('address-modal--open') || $('#orderSuccess').hasClass('order-success--open') || $('#loginModal').hasClass('login-modal--open') || $('#registerModal').hasClass('login-modal--open') || $('#registerSuccessModal').hasClass('login-modal--open') || $('#forgotModal').hasClass('login-modal--open') || $('.catalog').hasClass('is-filter-open');
     const home = root.classList.contains('page-home');
     if (locked && !home && !root.classList.contains('is-scroll-locked')) {
         root.style.setProperty('--scroll-lock', `${window.innerWidth - root.clientWidth}px`);
@@ -854,7 +854,7 @@ function initFormula() {
 
     gsap.matchMedia().add('(max-width: 991.98px)', () => {
         gsap.set($title, { clearProps: 'transform,opacity,visibility' });
-        return () => {};
+        return () => { };
     });
 }
 
@@ -1441,9 +1441,9 @@ function getSectionStart(section) {
 }
 
 function initSectionScroll(lenis) {
-    const noop = () => {};
+    const noop = () => { };
     noop.isMoving = () => false;
-    noop.settle = () => {};
+    noop.settle = () => { };
     if (!document.documentElement.classList.contains('page-home')) return noop;
 
     let locked = false;
@@ -2014,7 +2014,7 @@ function initOtherLines() {
         touchDrag: true,
         smartSpeed: 450,
         responsive: {
-            0: { items: 2},
+            0: { items: 2 },
             576: { items: 2 },
             992: { items: 3 },
             1200: { items: 4 }
@@ -2128,12 +2128,227 @@ function initBackToTop(lenis) {
     });
 }
 
+function initLoginModal(lenis) {
+    let registerStep = 1;
+    let forgotStep = 1;
+    let resendTimer = 0;
+
+    const startResendTimer = () => {
+        window.clearInterval(resendTimer);
+        let left = 60;
+        const $resend = $('[data-forgot-resend]');
+        const render = () => {
+            $resend.text(left > 0 ? `Gửi lại (${left}s)` : 'Gửi lại')
+                .toggleClass('is-disabled', left > 0);
+        };
+        render();
+        resendTimer = window.setInterval(() => {
+            left -= 1;
+            render();
+            if (left <= 0) window.clearInterval(resendTimer);
+        }, 1000);
+    };
+
+    const forgotTitles = {
+        1: 'Quên mật khẩu',
+        2: 'Xác nhận tài khoản',
+        3: 'Đặt lại mật khẩu'
+    };
+
+    const setForgotStep = (step) => {
+        forgotStep = step;
+        const $forgot = $('#forgotModal');
+        $forgot.toggleClass('is-verify', step >= 2);
+        $('#forgotModalTitle').text(forgotTitles[step] || forgotTitles[1]);
+        $forgot.find('[data-forgot-pane]').removeClass('register-pane--active')
+            .filter(`[data-forgot-pane="${step}"]`).addClass('register-pane--active');
+        $forgot.find('input[name="email"]').prop('required', step === 1);
+        $forgot.find('input[name="otp"]').prop('required', step === 2);
+        $forgot.find('input[name="new_password"], input[name="confirm_new_password"]').prop('required', step === 3);
+        if (step === 2) {
+            const email = $.trim($forgot.find('input[name="email"]').val()) || 'username@gmail.com';
+            $forgot.find('[data-forgot-email]').text(email);
+            startResendTimer();
+        } else {
+            window.clearInterval(resendTimer);
+        }
+    };
+
+    const registerTitles = {
+        1: 'Đăng ký tài khoản',
+        2: 'Tạo tài khoản',
+        3: 'Thông tin chi tiết'
+    };
+
+    const syncRegisterRole = () => {
+        const isCtv = $('#registerModal input[name="role"]:checked').val() === 'ctv';
+        $('#registerModal').toggleClass('is-ctv', isCtv);
+    };
+
+    const setRegisterStep = (step) => {
+        registerStep = step;
+        const $reg = $('#registerModal');
+        syncRegisterRole();
+        $('#registerModalTitle').text(registerTitles[step] || registerTitles[1]);
+        $reg.find('[data-step-tab]').each(function () {
+            const tab = Number($(this).data('step-tab'));
+            $(this)
+                .toggleClass('register-steps__item--done', tab < step)
+                .toggleClass('register-steps__item--active', tab === 1 && step === 1)
+                .toggleClass('register-steps__item--current', tab === step && step > 1);
+        });
+        $reg.find('[data-step-pane]').removeClass('register-pane--active')
+            .filter(`[data-step-pane="${step}"]`).addClass('register-pane--active');
+        $reg.find('[data-step-pane] input, [data-step-pane] textarea').prop('required', false);
+        $reg.find(`[data-step-pane="${step}"]`).find('input[name="phone"], input[name="fullname"], input[name="email"], input[name="password"], input[name="confirm_password"], input[name="cccd"], input[name="birthday"], textarea[name="address"], input[name="agree"]').prop('required', true);
+    };
+
+    const toggleModal = (id, open) => {
+        const $modal = $(id);
+        if (!$modal.length) return;
+        $modal.toggleClass('login-modal--open', open).attr('aria-hidden', !open);
+        syncScrollLock(lenis);
+    };
+
+    $(document).on('click', '.header__login-btn, [data-open-login]', (event) => {
+        event.preventDefault();
+        toggleModal('#registerModal', false);
+        toggleModal('#registerSuccessModal', false);
+        toggleModal('#forgotModal', false);
+        toggleModal('#loginModal', true);
+    });
+
+    $(document).on('click', '[data-open-register]', (event) => {
+        event.preventDefault();
+        setRegisterStep(1);
+        toggleModal('#loginModal', false);
+        toggleModal('#registerSuccessModal', false);
+        toggleModal('#forgotModal', false);
+        toggleModal('#registerModal', true);
+    });
+
+    $(document).on('click', '[data-open-forgot]', (event) => {
+        event.preventDefault();
+        setForgotStep(1);
+        toggleModal('#loginModal', false);
+        toggleModal('#forgotModal', true);
+    });
+
+    $(document).on('click', '#loginClose, #loginBackdrop', (event) => {
+        event.preventDefault();
+        toggleModal('#loginModal', false);
+    });
+
+    $(document).on('click', '[data-register-close]', (event) => {
+        event.preventDefault();
+        toggleModal('#registerModal', false);
+    });
+
+    $(document).on('click', '[data-register-success-close]', (event) => {
+        event.preventDefault();
+        toggleModal('#registerSuccessModal', false);
+    });
+
+    $(document).on('click', '[data-forgot-close]', (event) => {
+        event.preventDefault();
+        toggleModal('#forgotModal', false);
+    });
+
+    $(document).on('keydown.loginModal', (event) => {
+        if (event.key !== 'Escape') return;
+        if ($('#loginModal').hasClass('login-modal--open')) toggleModal('#loginModal', false);
+        if ($('#registerModal').hasClass('login-modal--open')) toggleModal('#registerModal', false);
+        if ($('#registerSuccessModal').hasClass('login-modal--open')) toggleModal('#registerSuccessModal', false);
+        if ($('#forgotModal').hasClass('login-modal--open')) toggleModal('#forgotModal', false);
+    });
+
+    $(document).on('click', '[data-forgot-resend]', (event) => {
+        event.preventDefault();
+        startResendTimer();
+    });
+
+    $(document).on('submit', '.forgot-modal__form', (event) => {
+        event.preventDefault();
+        if (forgotStep < 3) {
+            setForgotStep(forgotStep + 1);
+            return;
+        }
+        toggleModal('#forgotModal', false);
+        toggleModal('#loginModal', true);
+    });
+
+    $(document).on('change', '#registerModal input[name="role"]', syncRegisterRole);
+
+    $(document).on('click', '[data-register-prev]', (event) => {
+        event.preventDefault();
+        if (registerStep > 1) setRegisterStep(registerStep - 1);
+    });
+
+    $(document).on('submit', '.register-modal__form', (event) => {
+        event.preventDefault();
+        if (registerStep < 3) {
+            setRegisterStep(registerStep + 1);
+            return;
+        }
+        toggleModal('#registerModal', false);
+        toggleModal('#registerSuccessModal', true);
+    });
+
+    const initBirthdayPicker = () => {
+        const input = document.querySelector('#registerModal input[name="birthday"]');
+        if (!input || input._flatpickr) return;
+
+        const mountPicker = () => {
+            if (typeof window.flatpickr !== 'function' || input._flatpickr) return;
+            window.flatpickr(input, {
+                locale: (window.flatpickr.l10ns && window.flatpickr.l10ns.vn) || 'default',
+                dateFormat: 'd/m/Y',
+                maxDate: 'today',
+                disableMobile: true,
+                allowInput: true,
+                appendTo: document.body
+            });
+        };
+
+        if (typeof window.flatpickr === 'function') {
+            mountPicker();
+            return;
+        }
+
+        if (!document.querySelector('link[data-flatpickr-css]')) {
+            $('<link>', {
+                rel: 'stylesheet',
+                href: 'https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css',
+                'data-flatpickr-css': '1'
+            }).appendTo('head');
+        }
+
+        if (!initLoginModal._loadingPicker) {
+            initLoginModal._loadingPicker = $.getScript('https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js')
+                .then(() => $.getScript('https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/l10n/vn.js'));
+        }
+        initLoginModal._loadingPicker.then(mountPicker);
+    };
+
+    initBirthdayPicker();
+    $(document).on('footer:ready', initBirthdayPicker);
+
+    $(document).on('click', '.login-modal__eye', function (event) {
+        event.preventDefault();
+        const $input = $(this).siblings('.login-modal__control');
+        const show = $input.attr('type') === 'password';
+        $input.attr('type', show ? 'text' : 'password');
+        $(this).find('i').toggleClass('fa-eye', !show).toggleClass('fa-eye-slash', show);
+    });
+}
+
 $(function () {
-    $(document).on('submit', '.footer__form, .checkout__form, .address-modal__form', (event) => event.preventDefault());
+    $(document).on('submit', '.footer__form, .checkout__form, .address-modal__form, .login-modal__form', (event) => event.preventDefault());
     gsap.registerPlugin(ScrollTrigger);
     const lenis = initLenis();
     const isHome = document.documentElement.classList.contains('page-home');
     initHeader(lenis);
+    initLoginModal(lenis);
     initBackToTop(lenis);
     initSearch();
     initSearchResult();
@@ -2150,9 +2365,9 @@ $(function () {
     initLogos();
     initStores();
 
-    let scrollStep = () => {};
+    let scrollStep = () => { };
     scrollStep.isMoving = () => false;
-    scrollStep.settle = () => {};
+    scrollStep.settle = () => { };
 
     if (isHome) {
         initFormula();
@@ -2191,4 +2406,3 @@ $(function () {
     $('main img, main video').on('load', refreshScroll);
     ScrollTrigger.refresh();
 });
-    

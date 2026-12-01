@@ -359,6 +359,7 @@ a:hover {
     letter-spacing: -0.019em;
     color: var(--text-white);
     background-color: var(--primary-color);
+    cursor: pointer;
     transition: background-color 0.3s ease;
 }
 
@@ -1089,6 +1090,525 @@ a:hover {
     transform: translateY(-0.15rem);
 }
 
+.login-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 230;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.389rem;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.login-modal--open {
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.login-modal__backdrop {
+    position: absolute;
+    inset: 0;
+    background-color: var(--bg-overlay);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.login-modal--open .login-modal__backdrop {
+    opacity: 1;
+}
+
+.login-modal__panel {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.111rem;
+    width: 33.25rem;
+    max-width: 100%;
+    padding: 1.111rem 1.944rem 1.389rem;
+    background-color: var(--bg-white);
+    box-shadow: var(--shadow-modal);
+    transform: translateY(0.556rem);
+    opacity: 0;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.login-modal--open .login-modal__panel {
+    transform: none;
+    opacity: 1;
+}
+
+.login-modal__close {
+    position: absolute;
+    top: 1rem;
+    right: 1.25rem;
+    width: 1.667rem;
+    height: 1.667rem;
+    font-size: 1.25rem;
+    color: var(--navy-dark);
+}
+
+.login-modal__logo {
+    width: 9.792rem;
+}
+
+.login-modal__logo-img {
+    display: block;
+    opacity: 0.45;
+}
+
+.login-modal__title {
+    margin: 0;
+    font-size: 1.736rem;
+    font-weight: var(--fw-regular);
+    line-height: 1.5;
+    letter-spacing: -0.02em;
+    text-align: center;
+    color: var(--navy-dark);
+}
+
+.login-modal__form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.389rem;
+    width: 100%;
+    margin-top: 0.417rem;
+}
+
+.login-modal__fields {
+    display: flex;
+    flex-direction: column;
+    gap: 1.111rem;
+}
+
+.login-modal__field {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin: 0;
+    border: 0.069rem solid rgba(4, 21, 44, 0.25);
+    background-color: var(--bg-white);
+}
+
+.login-modal__control {
+    width: 100%;
+    height: 2.917rem;
+    padding: 0 0.833rem;
+    border: 0;
+    font-size: 0.972rem;
+    line-height: 1.4;
+    color: var(--navy-dark);
+    background-color: transparent;
+    outline: none;
+}
+
+.login-modal__field--password .login-modal__control {
+    padding-right: 2.75rem;
+}
+
+.login-modal__control::placeholder {
+    color: var(--text-soft);
+}
+
+.login-modal__icon {
+    position: absolute;
+    right: 0.5rem;
+    width: 2rem;
+    height: 2rem;
+    font-size: 1rem;
+    color: var(--text-soft);
+    pointer-events: none;
+}
+
+.flatpickr-calendar {
+    z-index: 240 !important;
+    border: 0.069rem solid rgba(4, 21, 44, 0.14);
+    border-radius: 0;
+    box-shadow: var(--shadow-modal);
+    font-family: inherit;
+}
+
+.flatpickr-months .flatpickr-month,
+.flatpickr-current-month .flatpickr-monthDropdown-months,
+.flatpickr-weekdays,
+span.flatpickr-weekday {
+    color: var(--navy-dark);
+    fill: var(--navy-dark);
+    background: var(--bg-white);
+}
+
+.flatpickr-day.selected,
+.flatpickr-day.selected:hover {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.flatpickr-day.today {
+    border-color: var(--primary-color);
+}
+
+.flatpickr-day:hover {
+    background: rgba(30, 71, 209, 0.1);
+    border-color: transparent;
+}
+
+.login-modal__eye {
+    position: absolute;
+    right: 0.5rem;
+    width: 2rem;
+    height: 2rem;
+    font-size: 1rem;
+    color: var(--text-soft);
+}
+
+.login-modal__row {
+    gap: 0.75rem;
+}
+
+.login-modal__remember {
+    margin: 0;
+    gap: 0.556rem;
+    cursor: pointer;
+}
+
+.login-modal__remember-text {
+    font-size: 0.972rem;
+    color: var(--text-soft);
+}
+
+.login-modal__link {
+    font-size: 0.972rem;
+    color: var(--primary-color);
+}
+
+.login-modal__link:hover {
+    color: var(--primary-hover);
+}
+
+.login-modal__submit {
+    width: 100%;
+    height: 3.125rem;
+    padding: 0.833rem 1.667rem;
+    border: 0;
+    font-size: 0.972rem;
+    line-height: 1.5;
+    color: var(--text-white);
+    background-color: var(--primary-color);
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.login-modal__submit:hover {
+    color: var(--text-white);
+    background-color: var(--primary-hover);
+}
+
+.login-modal__foot {
+    gap: 0.417rem;
+    font-size: 0.972rem;
+    line-height: 1.4;
+}
+
+.login-modal__foot-text {
+    color: var(--navy-dark);
+}
+
+.register-steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.278rem;
+    width: 100%;
+    margin-top: 0.278rem;
+}
+
+.register-steps__item {
+    padding-bottom: 0.694rem;
+    border-bottom: 0.139rem solid rgba(4, 21, 44, 0.12);
+    font-size: 0.833rem;
+    line-height: 1.2;
+    text-align: center;
+    white-space: nowrap;
+    color: var(--text-soft);
+}
+
+.register-steps__item--active {
+    border-bottom-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+.register-steps__item--done {
+    border-bottom-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+.register-steps__item--current {
+    border-bottom-color: var(--primary-color);
+}
+
+.register-steps__check {
+    display: none;
+    margin-left: 0.2rem;
+    font-size: 0.75rem;
+}
+
+.register-steps__item--done .register-steps__check {
+    display: inline-block;
+}
+
+.register-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.694rem;
+    width: 100%;
+}
+
+.login-modal__back {
+    width: 100%;
+    height: 3.125rem;
+    padding: 0.833rem 1.667rem;
+    border: 0.069rem solid var(--primary-color);
+    font-size: 0.972rem;
+    line-height: 1.5;
+    color: var(--primary-color);
+    background-color: var(--bg-white);
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.login-modal__back:hover {
+    color: var(--primary-hover);
+    border-color: var(--primary-hover);
+    background-color: rgba(30, 71, 209, 0.04);
+}
+
+.register-pane {
+    display: none;
+    flex-direction: column;
+    gap: 1.389rem;
+    width: 100%;
+}
+
+.register-pane--active {
+    display: flex;
+}
+
+.register-role {
+    display: flex;
+    flex-direction: column;
+    gap: 0.556rem;
+}
+
+.register-gender {
+    display: none;
+}
+
+#registerModal.is-ctv .register-gender {
+    display: flex;
+}
+
+.register-role__label {
+    font-size: 1.111rem;
+    line-height: 1.5;
+    color: var(--navy-dark);
+}
+
+.register-role__req {
+    color: var(--navy-dark);
+}
+
+.register-role__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.417rem;
+}
+
+.register-role__option {
+    position: relative;
+    margin: 0;
+    cursor: pointer;
+}
+
+.register-role__input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.register-role__box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    height: 2.778rem;
+    padding: 0 0.833rem;
+    background-color: #EEF0F3;
+    font-size: 0.972rem;
+    color: var(--text-soft);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.register-role__radio {
+    flex-shrink: 0;
+    width: 1.111rem;
+    height: 1.111rem;
+    border-radius: 50%;
+    border: 0.069rem solid rgba(4, 21, 44, 0.3);
+    background-color: transparent;
+}
+
+.register-role__input:checked+.register-role__box {
+    background-color: rgba(30, 71, 209, 0.12);
+    color: var(--primary-color);
+}
+
+.register-role__input:checked+.register-role__box .register-role__radio {
+    border-color: var(--primary-color);
+    background-color: var(--primary-color);
+    box-shadow: inset 0 0 0 0.208rem var(--bg-white);
+}
+
+.register-modal__hint {
+    font-size: 0.833rem;
+    line-height: 1.2;
+    color: var(--navy-dark);
+}
+
+.login-modal__control--area {
+    height: auto;
+    min-height: 5rem;
+    padding: 0.694rem 0.833rem;
+    resize: vertical;
+}
+
+.register-modal__agree {
+    margin: 0;
+    gap: 0.556rem;
+    cursor: pointer;
+}
+
+.register-modal__agree .cart-check__box {
+    margin-top: 0.15rem;
+}
+
+.register-modal__agree-text {
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: var(--text-soft);
+}
+
+.register-modal__agree-text a {
+    font-weight: var(--fw-bold);
+    color: var(--navy-dark);
+}
+
+.register-modal__agree-text a:hover {
+    color: var(--primary-color);
+}
+
+.register-success__panel {
+    padding: 1.389rem 1.944rem 1.667rem;
+    gap: 1.111rem;
+    text-align: center;
+}
+
+.register-success__icon {
+    width: 3.194rem;
+    height: 3.194rem;
+    margin: 0.75rem 0 0.5rem;
+    border-radius: 50%;
+    font-size: 1.35rem;
+    color: var(--text-white);
+    background-color: #5FA12D;
+    box-shadow: 0 0 0 0.556rem #82B75A, 0 0 0 1.111rem #B0D196;
+}
+
+.register-success__title {
+    margin: 0;
+    font-size: 1.736rem;
+    font-weight: var(--fw-bold);
+    line-height: 1.4;
+    color: var(--success-green);
+}
+
+.register-success__desc {
+    margin-bottom: 0.417rem;
+    font-size: 0.972rem;
+    line-height: 1.55;
+    color: var(--text-soft);
+}
+
+.forgot-modal__desc {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--text-soft);
+}
+
+.forgot-modal__desc {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--text-soft);
+}
+
+#forgotModal.is-verify .login-modal__title {
+    width: 100%;
+    text-align: left;
+}
+
+.forgot-modal__sent {
+    font-size: 0.972rem;
+    line-height: 1.5;
+    color: var(--text-soft);
+}
+
+.forgot-modal__email {
+    color: var(--primary-color);
+}
+
+.forgot-modal__resend-row {
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: var(--text-soft);
+}
+
+.forgot-modal__resend {
+    margin-left: 0.25rem;
+}
+
+.forgot-modal__resend.is-disabled {
+    pointer-events: none;
+}
+
+#forgotModal.is-verify .login-modal__title {
+    width: 100%;
+    text-align: left;
+}
+
+.forgot-modal__sent {
+    font-size: 0.972rem;
+    line-height: 1.5;
+    color: var(--text-soft);
+}
+
+.forgot-modal__email {
+    color: var(--primary-color);
+}
+
+.forgot-modal__resend-row {
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: var(--text-soft);
+}
+
+.forgot-modal__resend {
+    margin-left: 0.25rem;
+}
+
+.forgot-modal__resend.is-disabled {
+    pointer-events: none;
+}
+
 .scroll-section {
     height: 100vh;
     max-height: 100vh;
@@ -1265,7 +1785,7 @@ a:hover {
 }
 
 .formula__bottle {
-    width: 20.949rem;
+    width: 350px;
     margin-top: 9.92rem;
     filter: drop-shadow(0 4px 24px rgba(0, 0, 0, 0.08));
 }
@@ -3123,7 +3643,7 @@ a:hover {
 }
 
 
-.banner-page::before{
+.banner-page::before {
     background: linear-gradient(to top, var(--shade-deep), transparent);
     transform: rotate(180deg);
     height: 50%;
@@ -10144,9 +10664,11 @@ select.address-modal__control {
     .products__title-muted {
         font-size: 1.05rem;
     }
-    .line__bar{
+
+    .line__bar {
         padding: 0.9rem 0 1.5rem;
     }
+
     .products__reveal .line__bar {
         padding: 0.9rem 1.5rem 1.5rem;
     }
@@ -11450,9 +11972,30 @@ select.address-modal__control {
     }
 
     body:has(.address-modal--open) .cta-sticky,
-    body:has(.order-success--open) .cta-sticky {
+    body:has(.order-success--open) .cta-sticky,
+    body:has(.login-modal--open) .cta-sticky {
         visibility: hidden;
         pointer-events: none;
+    }
+
+    .login-modal {
+        padding: 1rem;
+    }
+
+    .login-modal__panel {
+        padding: 1.25rem 1.15rem;
+    }
+
+    .login-modal__title {
+        font-size: 1.35rem;
+    }
+
+    .login-modal__control {
+        font-size: 1rem;
+    }
+
+    .register-steps__item {
+        font-size: 0.78rem;
     }
 
     .pdp-sticky {
