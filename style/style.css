@@ -5682,6 +5682,8 @@ span.flatpickr-weekday {
 .benefit-card__media {
     display: grid;
     align-items: start;
+    aspect-ratio: 717 / 779;
+    overflow: hidden;
 }
 
 .benefit-card__photo,
