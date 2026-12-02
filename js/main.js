@@ -1937,27 +1937,27 @@ function initPdp(lenis) {
         $('[data-pdp-value]').text(formatQty(next));
     });
 
-    $('.pdp__thumbs').on('click', '.pdp__shot', function () {
-        const $clickedImg = $(this).find('.pdp__photo');
-        const $mainShot = $('.pdp__shot--main');
-        const $mainImg = $mainShot.find('.pdp__photo');
-        if (!$clickedImg.length || !$mainImg.length) return;
-        const curSrc = $mainImg.attr('src');
-        const curAlt = $mainImg.attr('alt');
-        const nextSrc = $clickedImg.attr('src');
-        $mainImg.attr('src', nextSrc).attr('alt', $clickedImg.attr('alt'));
-        $mainShot.attr('href', nextSrc);
-        $clickedImg.attr('src', curSrc).attr('alt', curAlt);
-    });
+    const $shots = $('.pdp__gallery .pdp__shot');
+    if ($shots.length > 3) {
+        $shots.slice(3).addClass('d-none');
+        const $third = $shots.eq(2).addClass('pdp__shot--more');
+        if (!$third.find('.pdp__more-badge').length) {
+            $('<span>', { class: 'pdp__more-badge d-inline-flex align-items-center', 'aria-hidden': 'true' })
+                .append($('<i>', { class: 'fal fa-image' }))
+                .append($('<span>', { text: `+${$shots.length - 3}` }))
+                .appendTo($third);
+        }
+    }
 
-    $('.pdp__gallery').on('click', '.pdp__shot--main', function (event) {
+    $('.pdp__gallery').on('click', '.pdp__shot', function (event) {
         event.preventDefault();
         if (!$.fn.fancybox) return;
         const items = $('.pdp__gallery .pdp__photo').map((_, img) => ({
             src: $(img).attr('src'),
             opts: { caption: $(img).attr('alt') || '' }
         })).get();
-        if (items.length) $.fancybox.open(items, fancyboxVi(lenis), 0);
+        const index = Math.max(0, $shots.index(this));
+        if (items.length) $.fancybox.open(items, fancyboxVi(lenis), index);
     });
 
     if (!$bar.length) return;
